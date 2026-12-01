@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const data = inject<Ref<ProjectsNetworkQueryResult | null>>('projectsNetwork')
+const data = inject<ProjectsNetworkQueryResult | null>('projectsNetwork')
 const tree = computed(() => {
-  return data?.value?.categories?.map((category) => {
+  return data?.categories?.map((category) => {
     return {
       ...category,
-      projects: data?.value?.projects?.filter((project) =>
+      projects: data?.projects?.filter((project) =>
         project.category?.some((cat) => cat.slug === category.slug),
       ),
     }
@@ -17,14 +17,17 @@ const tree = computed(() => {
     <ul>
       <li v-for="category in tree" :key="category.slug">
         <div
-          :class="{ 'node-selected': $route.query.category === category.slug }"
+          :class="{
+            'node-selected': $route.params?.categorySlug === category.slug,
+          }"
         >
           <BaseNode
-            :link="{ to: `?category=${category.slug}` }"
+            :link="{ to: `/works/${category.slug}` }"
             :node-type="category._type"
             >{{ category.name }}</BaseNode
           >
         </div>
+
         <ul v-if="category.projects?.length">
           <li v-for="project in category.projects" :key="project._id">
             <WorkCard :work="project" :inline="true" />

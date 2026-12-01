@@ -1,6 +1,7 @@
 <template>
   <article class="work-card" :class="{ inline: inline }">
     <BaseFigure v-if="!inline && work.media?.length" :image="work.media?.[0]" />
+
     <h3 :class="{ 'node-selected': $route.query[work._type] === work.slug }">
       <BaseNode
         :link="{

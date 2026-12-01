@@ -4,4 +4,8 @@
   --font-family-bold: "bell-centennial-std-bold-lis", "ABC Diatype Variable", sans-serif;
   --font-family-medium: "bell-centennial-std-name-num", "ABC Diatype Variable", sans-serif;
   --font-family-sub-capt: "bell-centennial-std-sub-capt", "ABC Diatype Variable", sans-serif;
+
+  --color-background-muted: #F2F0F0;
+
+  --width-gutter: 2rem;
 }

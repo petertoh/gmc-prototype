@@ -21,7 +21,7 @@ type NodeRelationship = {
   to: { _id: string; _type: string; slug: string; x: number; y: number } // _id of the target node
 }
 
-const data = inject<Ref<ProjectsNetworkQueryResult | null>>('projectsNetwork')
+const data = inject<ProjectsNetworkQueryResult | null>('projectsNetwork')
 
 const projectsConstellation = ref<HTMLDivElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -32,7 +32,7 @@ const works = computed<
   NonNullable<ProjectsNetworkQueryResult['projects'][number]['works']>[number][]
 >(() => {
   const allWorks: any[] = []
-  data?.value?.projects?.forEach((project) => {
+  data?.projects?.forEach((project) => {
     if (project.works?.length) {
       project.works.forEach((work) => {
         allWorks.push(work)
@@ -54,7 +54,7 @@ const relatedWorks = computed<
     >[number][]
 >(() => {
   const allWorks: any[] = []
-  data?.value?.projects?.forEach((project) => {
+  data?.projects?.forEach((project) => {
     // include the project's related works directly
     if (project.related?.length) {
       project.related.forEach((relatedWork) => {
@@ -84,7 +84,7 @@ const years = computed(() => {
       allYears.push(...wy)
     }
   }
-  data?.value?.projects?.forEach((project) => {
+  data?.projects?.forEach((project) => {
     addYearsFromWork(project)
     if (project.related?.length) {
       project.related.forEach(addYearsFromWork)
@@ -124,7 +124,7 @@ const workForms = computed<
     }
   }
 
-  data?.value?.projects?.forEach((project) => {
+  data?.projects?.forEach((project) => {
     addWorkFormsFromWork(project)
     if (project.works?.length) {
       project.works.forEach(addWorkFormsFromWork)
@@ -298,7 +298,7 @@ async function filterActiveItems(newQuery: {
 }
 
 function filterByCategory(categorySlug: string) {
-  const categoryToActivate = data?.value?.categories?.find(
+  const categoryToActivate = data?.categories?.find(
     (cat) => cat.slug === categorySlug,
   )
   if (!categoryToActivate) return
@@ -306,7 +306,7 @@ function filterByCategory(categorySlug: string) {
   activeCategories.value = [categorySlug]
 
   const projectsToActivate =
-    data?.value?.projects?.filter((project) =>
+    data?.projects?.filter((project) =>
       project.category?.some((cat) => cat.slug === categorySlug),
     ) || []
 
@@ -353,9 +353,7 @@ function filterByCategory(categorySlug: string) {
 }
 
 function filterByProject(projectSlug: string) {
-  const projectToActivate = data?.value?.projects?.find(
-    (p) => p.slug === projectSlug,
-  )
+  const projectToActivate = data?.projects?.find((p) => p.slug === projectSlug)
   if (!projectToActivate) return
 
   activeProjects.value = [projectSlug]
@@ -447,7 +445,7 @@ function filterByWork(workSlug: string) {
   activeWorkForms.value = workFormsToActivate
 
   // now go up the tree
-  const parentProjects = data?.value?.projects?.filter((p) =>
+  const parentProjects = data?.projects?.filter((p) =>
     p.works?.some((w) => w.slug === work.slug),
   )
   if (!parentProjects?.length) return
@@ -480,11 +478,11 @@ function filterByRelated(
   const worksToActivate = works?.value?.filter((w) =>
     w.related?.some((rw) => rw.slug === relatedWork.slug),
   )
-  let projectsToActivate = data?.value?.projects?.filter((p) =>
+  let projectsToActivate = data?.projects?.filter((p) =>
     p.related?.some((w) => w.slug === relatedWork.slug),
   )
   if (worksToActivate?.length) {
-    projectsToActivate = data?.value?.projects?.filter((p) =>
+    projectsToActivate = data?.projects?.filter((p) =>
       p.works?.some((w) => worksToActivate.some((pw) => pw.slug === w.slug)),
     )
   }
@@ -528,7 +526,7 @@ function filterByYear(year: string) {
         ),
     ) || []
   const projectsToActivate =
-    data?.value?.projects?.filter(
+    data?.projects?.filter(
       (p) =>
         getWorkYears(p.dates)?.includes(yearToActivate) ||
         p.works?.some((w) =>
@@ -542,7 +540,7 @@ function filterByYear(year: string) {
         ),
     ) || []
   const categoriesToActivate =
-    data?.value?.categories?.filter((c) =>
+    data?.categories?.filter((c) =>
       projectsToActivate.some((p) =>
         p.category?.some((cat) => cat.slug === c.slug),
       ),
@@ -587,7 +585,7 @@ function filterByWorkForm(workForm: string) {
         ),
     ) || []
   const projectsToActivate =
-    data?.value?.projects?.filter(
+    data?.projects?.filter(
       (p) =>
         p.workForm?.some((form) => form.slug === workForm) ||
         p.works?.some((w) =>
@@ -613,7 +611,7 @@ function filterByWorkForm(workForm: string) {
   )
 
   activeCategories.value =
-    data?.value?.categories
+    data?.categories
       ?.filter((c) =>
         projectsToActivate?.some((p) =>
           p.category?.some((cat) => cat.slug === c.slug),
@@ -770,9 +768,7 @@ async function initConstellation() {
 }
 
 function resetActiveSelections() {
-  activeCategories.value = [
-    ...(data?.value?.categories?.map((cat) => cat.slug) || []),
-  ]
+  activeCategories.value = [...(data?.categories?.map((cat) => cat.slug) || [])]
   activeProjects.value = []
   activeWorks.value = []
   activeRelatedWorks.value = []
@@ -1044,12 +1040,13 @@ function drawCanvas() {
           aria-hidden="true"
         />
         <BaseNode
-          :link="{ to: { query: { category: category.slug } } }"
+          :link="{ to: `/works/${category.slug}` }"
           :node-type="category._type"
           >{{ category.name }}</BaseNode
         >
       </div>
     </nav>
+
     <nav v-if="data?.projects?.length">
       <div
         v-for="(project, index) in data.projects"
@@ -1212,9 +1209,9 @@ function drawCanvas() {
 .projects-constellation {
   display: flex;
   position: relative;
-  width: calc(100% - 6rem);
-  margin: 0 auto;
-  height: calc(100dvh - 6rem);
+  width: 100%;
+  margin: 0;
+  height: 100%;
 }
 
 .projects-constellation__canvas {

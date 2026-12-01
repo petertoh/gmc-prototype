@@ -1,22 +1,22 @@
 <script setup lang="ts">
-const data = inject<Ref<ProjectsNetworkQueryResult | null>>('projectsNetwork')
+const data = inject<ProjectsNetworkQueryResult | null>('projectsNetwork')
 if (!data) {
   throw new Error('projectsNetwork not provided')
 }
 
 // top level items
 const currentCategory = computed(() => {
-  return data?.value?.categories.find(
+  return data?.categories.find(
     (category) => category.slug === useRoute().query.category,
   )
 })
 const currentProject = computed(() => {
-  return data?.value?.projects.find(
+  return data?.projects.find(
     (project) => project.slug === useRoute().query.project,
   )
 })
 const currentWork = computed(() => {
-  return data?.value?.projects
+  return data?.projects
     .filter((project) =>
       project.works?.some((work) => work.slug === useRoute().query.work),
     )
@@ -25,7 +25,7 @@ const currentWork = computed(() => {
 })
 const currentWorkForm = computed(() => {
   // get any work form that matches the current query from any project, work, or related in the network
-  return data?.value?.projects
+  return data?.projects
     .filter(
       (project) =>
         project.workForm?.some(
@@ -67,7 +67,7 @@ const currentYear = computed(() => {
   return useRoute().query.year
 })
 const currentRelatedProject = computed(() => {
-  return data?.value?.projects
+  return data?.projects
     .filter(
       (project) =>
         project.works?.some((work) =>
@@ -94,7 +94,7 @@ const currentRelatedProject = computed(() => {
     )
 })
 const currentEvent = computed(() => {
-  return data?.value?.projects
+  return data?.projects
     .filter(
       (project) =>
         project.works?.some((work) =>
@@ -123,21 +123,21 @@ const currentEvent = computed(() => {
 // derived items based on the current selection
 const currentProjects = computed(() => {
   if (currentCategory?.value) {
-    return data?.value?.projects.filter((project) =>
+    return data?.projects.filter((project) =>
       project.category?.some(
         (category) => category.slug === currentCategory?.value?.slug,
       ),
     )
   }
   if (currentWorkForm?.value) {
-    return data?.value?.projects.filter((project) =>
+    return data?.projects.filter((project) =>
       project.workForm?.some(
         (form) => form.slug === currentWorkForm?.value?.slug,
       ),
     )
   }
   if (currentYear?.value) {
-    return data?.value?.projects.filter((project) => {
+    return data?.projects.filter((project) => {
       let allYears = [
         ...getWorkYears(project.dates),
         ...(project.works?.flatMap((work) => getWorkYears(work.dates)) || []),
@@ -155,7 +155,7 @@ const currentWorks = computed(() => {
     return currentProject.value.works
   }
   if (currentWorkForm?.value) {
-    return data?.value?.projects
+    return data?.projects
       .filter((project) =>
         project.works?.some((work) =>
           work.workForm?.some(
@@ -166,7 +166,7 @@ const currentWorks = computed(() => {
       .flatMap((project) => project.works ?? [])
   }
   if (currentYear?.value) {
-    return data?.value?.projects
+    return data?.projects
       .filter((project) => {
         let allYears =
           project.works?.flatMap((work) => getWorkYears(work.dates)) || []
@@ -190,7 +190,7 @@ const currentRelatedWorks = computed(() => {
     return currentWork.value.related ?? []
   }
   if (currentWorkForm?.value) {
-    return data?.value?.projects
+    return data?.projects
       .flatMap((project) => [
         project,
         ...(project.works ?? []),
@@ -206,7 +206,7 @@ const currentRelatedWorks = computed(() => {
       )
   }
   if (currentYear?.value) {
-    return data?.value?.projects
+    return data?.projects
       .flatMap((project) => project.related ?? [])
       .filter((related) => {
         let allYears = getWorkYears(related.dates)
