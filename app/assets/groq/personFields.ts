@@ -1,4 +1,4 @@
-export const personFields = groq`
+export const personFields = `
   name,
   "slug": slug.current,
   role,

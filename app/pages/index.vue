@@ -1,18 +1,33 @@
 <script setup lang="ts">
 import { biographyQuery } from '~/assets/groq/biography'
+import { exploreQuery } from '~/assets/groq/explore'
 
-const { data: biography } =
-  await useSanityQuery<BiographyQueryResult>(biographyQuery)
+/**
+ * Explore Mode
+ */
 
+// query explore page data
+const { data: exploreData } =
+  await useSanityQuery<ExploreQueryResult>(exploreQuery)
+
+// determine if the current view is the explore view based on the route query
 const isExplore = useState(
   'isExplore',
   () => useRoute().query?.explore === 'true',
 )
 watchEffect(() => (isExplore.value = useRoute().query?.explore === 'true'))
+
+/**
+ * Home page mode
+ */
+const { data: biography } =
+  await useSanityQuery<BiographyQueryResult>(biographyQuery)
 </script>
 
 <template>
-  <ViewPage v-if="!isExplore">
+  <ViewExplore v-if="isExplore" :data="exploreData" />
+
+  <ViewPage v-else>
     <h1 class="visually-hidden">Home</h1>
 
     <div class="home">
@@ -28,8 +43,4 @@ watchEffect(() => (isExplore.value = useRoute().query?.explore === 'true'))
       </div>
     </template>
   </ViewPage>
-
-  <ViewExplore v-else-if="isExplore" class="explore">
-    <h1>Explore</h1>
-  </ViewExplore>
 </template>

@@ -15,6 +15,7 @@ export default defineNuxtConfig({
   sanity: {
     projectId: 'frpm2ucf',
     dataset: 'production',
+    apiVersion: '2025-01-01',
     useCdn: !isDev,
     typegen: {
       enabled: true,

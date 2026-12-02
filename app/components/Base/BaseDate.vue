@@ -1,55 +1,38 @@
 <script setup lang="ts">
 const props = defineProps<{
-  date: ProjectsNetworkQueryResult['projects'][number]['dates']
+  date: DateFields | null | undefined
   linkToYear: boolean
 }>()
 
+const range = computed(() => normalizeDates(props.date))
+
 const linkToYears = computed(() => {
-  if (props.linkToYear && props.date?.startYear) {
-    if (!props.date?.endYear) {
-      return { query: { year: props.date.startYear.split('-')[0] } }
-    } else {
-      return {
-        query: {
-          year: `${props.date.startYear.split('-')[0]}-${props.date.endYear.split('-')[0]}`,
-        },
-      }
-    }
-  } else if (props.date?.dateFormat === 'dateTime' && props.date?.startTime) {
-    return {
-      query: { year: props.date.startTime.split('T')[0]?.split('-')[0] },
-    }
-  }
+  const r = range.value
+  if (!r) return
+  const start = yearOf(r.start, r.format)
+  if (start === undefined) return
+  if (r.format === 'dateTime') return { query: { year: String(start) } }
+  if (!props.linkToYear) return
+  const end = yearOf(r.end, r.format)
+  return { query: { year: end === undefined ? `${start}` : `${start}-${end}` } }
 })
 
-const formattedDate = computed(() => {
-  if (!props.date) return ''
-  if (props.date.dateFormat === 'year' && props.date?.startYear) {
-    const startYear = props.date.startYear.split('-')[0]
-    if (props.date.onGoing) {
-      return `${startYear} - Present`
-    }
-    if (props.date.endYear) {
-      return `${startYear} - ${props.date.endYear.split('-')[0]}`
-    }
-    return `${startYear}`
-  } else if (props.date.dateFormat === 'dateTime' && props.date?.startTime) {
-    const startTimeFormatted = new Date(props.date.startTime).toLocaleString(
-      'en-US',
-      { dateStyle: 'medium', timeStyle: 'short' },
-    )
-    if (props.date.onGoing) {
-      return `${startTimeFormatted} - Present`
-    }
-    if (props.date.endTime) {
-      return `${startTimeFormatted} - ${new Date(
-        props.date.endTime,
-      ).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`
-    }
-    return `${startTimeFormatted}`
-  }
+const formatDateTime = (value: string) =>
+  new Date(value).toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
 
-  return ''
+const formattedDate = computed(() => {
+  const r = range.value
+  if (!r) return ''
+  const format =
+    r.format === 'year'
+      ? (value: string) => String(yearOf(value, 'year'))
+      : formatDateTime
+  const start = format(r.start)
+  if (r.onGoing) return `${start} - Present`
+  return r.end ? `${start} - ${format(r.end)}` : start
 })
 </script>
 

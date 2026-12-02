@@ -17,15 +17,12 @@
 </template>
 
 <script lang="ts" setup>
-interface Breadcrumb {
-  link: Record<string, any>
-  label: string
-}
-
 const projectsNetwork = inject<ProjectsNetworkQueryResult | null>(
   'projectsNetwork',
 )
-const breadcrumbs = useState<Breadcrumb[]>('breadcrumbs', () => [])
+
+const { breadcrumbs, addBreadcrumb } = useBreadcrumbs()
+
 watch(
   () => useRoute().fullPath,
   () => {
@@ -62,6 +59,7 @@ watch(
         )?.name ?? ''
       label = 'Category: ' + categoryTitle
       link = { path: `/works/${newRouteObj.params.categorySlug}` }
+    } else if (newQuery?.explored) {
     }
     //  else if (queryType === 'work') {
     //   const workTitle =
@@ -91,13 +89,10 @@ watch(
     //   label = 'Years: ' + label
     // }
     // Update breadcrumbs based on the new query
-    breadcrumbs.value = [
-      {
-        link,
-        label,
-      },
-      ...breadcrumbs.value,
-    ]
+    addBreadcrumb({
+      link,
+      label,
+    })
   },
 )
 </script>
