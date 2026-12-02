@@ -6,6 +6,8 @@
   --font-family-sub-capt: "bell-centennial-std-sub-capt", "ABC Diatype Variable", sans-serif;
 
   --color-background-muted: #F2F0F0;
+  --color-text-muted: #ABABAB;
+  --color-text: #000000;
 
   --width-gutter: 2rem;
 }

@@ -2,14 +2,16 @@
   <div class="site-breadcrumbs">
     <nav class="site-breadcrumbs__nav">
       <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
-        <NuxtLink :to="breadcrumb.link" class="site-breadcrumbs__breadcrumb">{{
-          breadcrumb.label
-        }}</NuxtLink>
+        <NuxtLink
+          :to="breadcrumb.link"
+          class="site-breadcrumbs__breadcrumb t-breadcrumb"
+          >{{ breadcrumb.label }}</NuxtLink
+        >
         <span class="site-breadcrumbs__separator">•</span>
       </template>
       <NuxtLink
         :to="{ path: '/', query: { explore: 'true' } }"
-        class="site-breadcrumbs__toggle"
+        class="site-breadcrumbs__breadcrumb t-breadcrumb"
         >Explore</NuxtLink
       >
     </nav>
@@ -137,18 +139,16 @@ watch(
 
 .site-breadcrumbs__breadcrumb {
   white-space: nowrap;
-  /* &:hover {
+  color: var(--color-text-muted);
+  &:first-child {
+    color: var(--color-text);
+  }
+  &:hover {
     color: blue;
-  } */
-  /* &:not(:last-child) {
-    opacity: 0.4;
-    &:hover {
-      opacity: 1;
-    }
-  } */
+  }
 }
 
-/* .site-breadcrumbs__separator {
-  opacity: 0.4;
-} */
+.site-breadcrumbs__separator {
+  color: var(--color-text-muted);
+}
 </style>
