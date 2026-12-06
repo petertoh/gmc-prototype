@@ -27,5 +27,6 @@ const props = defineProps<{
 }
 a:hover {
   color: blue;
+  text-decoration: underline;
 }
 </style>
