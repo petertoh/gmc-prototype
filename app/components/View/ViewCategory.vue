@@ -1,7 +1,12 @@
 <template>
   <div v-if="category" class="category">
-    <ViewTitle component="div">Category</ViewTitle>
-    <ViewPageTitle type="category">{{ category?.name }}</ViewPageTitle>
+    <template v-if="isSection">
+      <ViewTitle>{{ category?.name }}</ViewTitle>
+    </template>
+    <template v-else>
+      <ViewTitle component="div">Category</ViewTitle>
+      <ViewPageTitle type="category">{{ category?.name }}</ViewPageTitle>
+    </template>
 
     <ViewBody>
       <BaseBlocks :blocks="category.description" />
@@ -24,6 +29,7 @@
 <script lang="ts" setup>
 const props = defineProps<{
   category: CategoryQueryResult | null
+  isSection?: boolean
 }>()
 </script>
 

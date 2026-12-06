@@ -19,3 +19,12 @@ export const categoryQuery = defineQuery(
     }
   }`,
 )
+
+export const allCategoriesQuery = defineQuery(
+  `*[_type == "category"]{
+    ${categoryFields},
+    "projects": *[_type == "project" && references(^._id)]{
+      ${baseProjectFields}
+    }
+  }`,
+)

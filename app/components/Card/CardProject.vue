@@ -3,7 +3,7 @@
     <h3 class="project-card__title">
       <BaseNode
         :link="{
-          to: `/works/${$route.params.categorySlug || 'all'}/${project.slug}`,
+          to: url,
         }"
         node-type="project"
       >
@@ -20,20 +20,14 @@
           hide-caption
         >
           <template #interaction>
-            <NuxtLink
-              :to="`/works/${$route.params.categorySlug || 'all'}/${project.slug}`"
-              class="project-card__link"
-            >
+            <NuxtLink :to="url" class="project-card__link">
               <span class="visually-hidden">{{ project.title }} details</span>
             </NuxtLink>
           </template>
         </BaseFigure>
 
         <BasePlaceholder v-else>
-          [No media available]<NuxtLink
-            :to="`/works/${$route.params.categorySlug || 'all'}/${project.slug}`"
-            class="project-card__link"
-          >
+          [No media available]<NuxtLink :to="url" class="project-card__link">
             <span class="visually-hidden">{{ project.title }} details</span>
           </NuxtLink></BasePlaceholder
         >
@@ -46,6 +40,11 @@
 const props = defineProps<{
   project: NonNullable<NonNullable<ProjectQueryResult>['projects']>[number]
 }>()
+
+const url = computed(
+  () =>
+    `/works/${useRoute().params.categorySlug || props.project?.category?.[0]?.slug || 'all'}/${props.project.slug}`,
+)
 </script>
 
 <style scoped>
