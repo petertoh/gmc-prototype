@@ -1,9 +1,9 @@
 <template>
-  <BaseListingItem :tag="event.eventType">
-    <BaseListingItemTitle
-      :to="event.link"
-      :is-impossible="event.isImpossibleProject"
-    >
+  <BaseListingItem
+    :tag="event.eventType"
+    :is-impossible="event.isImpossibleProject"
+  >
+    <BaseListingItemTitle :to="event.link">
       {{ event.title }}
     </BaseListingItemTitle>
 
