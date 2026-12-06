@@ -39,7 +39,7 @@ const isOpen = ref(false)
   padding: 0;
   font: inherit;
   &.router-link-exact-active {
-    color: blue;
+    color: var(--color-link);
   }
 }
 </style>

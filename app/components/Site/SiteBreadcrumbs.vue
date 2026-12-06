@@ -103,7 +103,7 @@ watch(
 .site-breadcrumbs {
   display: flex;
   position: relative;
-  background-color: var(--color-background-muted);
+  background-color: var(--background-color-muted);
 
   &:after {
     content: '';
@@ -115,7 +115,7 @@ watch(
     background: linear-gradient(
       to right,
       transparent,
-      var(--color-background-muted)
+      var(--background-color-muted)
     );
     pointer-events: none;
     z-index: 1;
@@ -144,7 +144,7 @@ watch(
     color: var(--color-text);
   }
   &:hover {
-    color: blue;
+    color: var(--color-link);
   }
 }
 

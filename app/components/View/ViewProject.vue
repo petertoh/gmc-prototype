@@ -31,19 +31,16 @@
       <BaseBlocks :blocks="project.description" />
     </ViewBody>
 
-    <ViewSection class="project__works">
+    <ViewSection class="project__works-section">
       <ViewTitle>Works</ViewTitle>
 
-      <template v-if="project.works?.length">
-        <div v-for="work in project.works" :key="work._key || work._id">
-          <ViewBody>
-            <BaseFigure v-if="work.media?.[0]?.asset" :image="work.media[0]" />
-          </ViewBody>
-          {{ work.title }}:
-          {{ work.workForm?.map((form) => form.name).join(', ') }},
-          <BaseDate :date="work?.dates || undefined" />
-        </div>
-      </template>
+      <div v-if="project.works?.length" class="project__works">
+        <WorkCard
+          v-for="work in project.works"
+          :key="work._key || work._id"
+          :work="work"
+        />
+      </div>
     </ViewSection>
   </div>
 </template>
@@ -69,7 +66,13 @@ const props = defineProps<{
 .project__detail-value {
   opacity: 0.4;
 }
-.project__works {
+.project__works-section {
   margin-top: 2em;
+}
+.project__works {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-view-item);
+  padding-bottom: var(--spacing-view-item);
 }
 </style>

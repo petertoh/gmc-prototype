@@ -42,9 +42,9 @@ const props = defineProps<{
   margin: 0.25em;
   &:hover,
   .node-selected & {
-    background-color: blue;
+    background-color: var(--color-link);
     color: white;
-    border-color: blue;
+    border-color: var(--color-link);
   }
 }
 .node--category {

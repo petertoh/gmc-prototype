@@ -39,7 +39,7 @@ defineProps({
     content: '•';
     position: absolute;
     left: 0;
-    color: blue;
+    color: var(--color-link);
   }
 }
 .list-item-nav__tag {

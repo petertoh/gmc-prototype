@@ -13,7 +13,7 @@
         :sizes="'sm:100vw md:100vw lg:100vw xl:100vw 2xl:2000px'"
       />
 
-      <div class="figure__palette">
+      <!-- <div class="figure__palette">
         <template
           v-for="(color, key) of image?.asset?.metadata?.palette"
           :key="key"
@@ -29,7 +29,7 @@
             }"
           />
         </template>
-      </div>
+      </div> -->
     </div>
     <figcaption v-if="image?.caption" class="figure__caption t-caption">
       <BaseBlocks :blocks="image?.caption" />
@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 const props = defineProps<{
-  image: ProjectsNetworkQueryResult['categories'][number]['image']
+  image?: MediaFields | null
 }>()
 
 const aspectRatio = computed(() => {
@@ -53,7 +53,7 @@ const aspectRatio = computed(() => {
 .figure {
   display: flex;
   flex-direction: column;
-  margin: 0 0 1rem;
+  margin: 0;
   width: 100%;
   img {
     width: 100%;
@@ -65,25 +65,25 @@ const aspectRatio = computed(() => {
   height: auto;
   aspect-ratio: var(--image-aspect-ratio);
   position: relative;
+  display: flex;
 }
 
-.figure__palette {
-  display: flex;
-  flex-direction: column;
+/* .figure__palette {
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
-  height: 100%;
   display: none;
-  .figure:hover & {
+  padding: 0 calc(var(--width-gutter) - var(--width-gutter-small));
+  .figure:hover &,
+  .work-card:has(.work-card__link:hover) & {
     display: flex;
   }
 }
 
 .figure__palette-color {
-  flex: max(var(--color-population), 1) 1 auto;
-  width: 1rem;
-}
+  flex: 1 0 var(--width-gutter);
+  height: 0.5rem;
+} */
 
 .figure__caption {
   opacity: 0.6;

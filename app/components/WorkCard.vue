@@ -1,101 +1,68 @@
 <template>
-  <article class="work-card" :class="{ inline: inline }">
-    <BaseFigure v-if="!inline && work.media?.length" :image="work.media?.[0]" />
+  <article class="work-card">
+    <ViewBody>
+      <BaseFigure v-if="work.media?.[0]?.asset" :image="work.media[0]" />
+    </ViewBody>
 
-    <h3 :class="{ 'node-selected': $route.query[work._type] === work.slug }">
-      <BaseNode
-        :link="{
-          to: `?${work._type === 'relatedProject' ? 'related' : work._type}=${work.slug}`,
-        }"
-        :node-type="work._type"
-        >{{ work.title }}</BaseNode
-      >
+    <h3 class="work-card__title t-card-title">
+      <span class="work-card__tag" aria-hidden="true">Work: </span>
+      <span>{{ work.title }}: </span>
+      {{ work.workForm?.map((form) => form.name).join(', ') }},
+      <BaseDate :date="work?.dates || undefined" />
     </h3>
 
-    <BaseDate v-if="work.dates" :date="work.dates" :link-to-year="true" />
-
-    <template v-if="work.workForm?.length">
-      <BaseNode
-        v-for="form in work.workForm"
-        :key="form._id"
-        :link="{ to: `?workForm=${form.slug}` }"
-        :node-type="form._type"
-        >{{ form.name }}</BaseNode
-      >
-    </template>
-
-    <div v-if="work.artist?.length" class="work-card__artist">
-      <BaseNode
-        v-for="artist in work.artist"
-        :key="artist._id"
-        :link="{ to: `?artist=${artist.slug}` }"
-        node-type="artist"
-        >{{ artist.name }}</BaseNode
-      >
-    </div>
-
-    <div v-if="work._type === 'event'">
-      <BaseNode
-        :link="{ to: `?eventType=${work.eventType}` }"
-        node-type="eventType"
-        >{{ work.eventType }}</BaseNode
-      >
-    </div>
-
-    <template v-if="work.medium?.length">
-      <BaseNode
-        v-for="form in work.medium"
-        :key="form._id"
-        :link="{ to: `?medium=${form.slug}` }"
-        :node-type="form._type"
-        >{{ form.name }}</BaseNode
-      >
-    </template>
-
-    <div v-if="!inline && work.description" class="work-card__description">
-      <SanityContent :value="work.description" />
-    </div>
+    <NuxtLink
+      :to="`/${$route.params.categorySlug || 'all'}/${$route.params.projectSlug}/${work.slug}`"
+      class="work-card__link"
+    >
+      <span class="visually-hidden">{{ work.title }} details</span>
+    </NuxtLink>
   </article>
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{
-  work: any
-  inline?: boolean
+  work: NonNullable<NonNullable<ProjectQueryResult>['works']>[number]
 }>()
 </script>
 
 <style scoped>
-.work-card.inline {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
+.work-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.work-card__description {
-  max-height: 10rem;
-  overflow: hidden;
+.work-card__title {
+  margin: 0;
+  padding-left: var(--width-gutter);
   position: relative;
-  &:after {
-    content: '';
+  &:before {
+    content: '•';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 2rem;
-    background: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0),
-      rgba(255, 255, 255, 1)
-    );
+    left: calc(var(--width-gutter) / 2);
+  }
+  .work-card__title:hover &,
+  .work-card:has(.work-card__link:hover) & {
+    text-decoration: underline;
+    color: var(--color-link);
   }
 }
 
-.work-card__artist {
-  opacity: 0.6;
+.work-card__tag {
+  display: none;
+  .work-card__title:hover &,
+  .work-card:has(.work-card__link:hover) & {
+    display: inline;
+    opacity: 0.4;
+  }
 }
 
-h3 {
-  margin: 0;
+.work-card__link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 </style>

@@ -3,7 +3,8 @@ h1, h2, h3, h4, h5, h6 {
   font-size: var(--font-size-main);
 }
 
-body {
+body,
+.t-body {
   font-family: var(--font-family-main);
 }
 
@@ -14,19 +15,20 @@ h1, h2, h3, .t-heading {
 
 h4, h5, h6,
 a,
-.t-breadcrumb {
-  font-family: var(--font-family-sub-capt);
+.t-breadcrumb,
+.t-card-title {
+  font-family: var(--font-family-main);
   font-weight: 400;
 }
 
 .t-label,
 .t-label:is(a) {
-  font-family: var(--font-family-main);
+  font-family: var(--font-family-caption);
   font-weight: 400;
 }
 
 .t-caption {
-  font-family: var(--font-family-sub-capt);
-  font-size: 0.85rem;
+  font-family: var(--font-family-caption);
+  /* font-size: 0.85rem; */
   font-weight: 400;
 }

@@ -9,7 +9,7 @@ a {
   text-decoration: none;
   font-family: inherit;
   &:visited {
-    color: blue;
+    color: var(--color-link);
   }
   /* .layout__breadcrumbs &,
   p & {

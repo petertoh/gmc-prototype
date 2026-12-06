@@ -57,7 +57,7 @@ defineProps<{
     display: inline-block;
     width: 1em;
     margin-left: -1em;
-    color: blue;
+    color: var(--color-link);
   }
 }
 

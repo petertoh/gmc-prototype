@@ -13,16 +13,16 @@
 <script setup lang="ts">
 defineProps<{
   tag?: string
-  isImpossible?: boolean
+  isImpossible?: boolean | null
 }>()
 </script>
 
 <style scoped>
 .listing-item {
-  padding-bottom: 1.25em;
+  padding-bottom: var(--spacing-view-item);
 }
 .listing-item__article--impossible {
-  background-color: #fff8eb;
+  background-color: var(--background-color-impossible);
 }
 .listing-item__tag {
   margin: 0 0.25em 0 0;
