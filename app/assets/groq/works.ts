@@ -162,7 +162,17 @@ export const worksPageQuery = defineQuery(`
 
 export const workPageQuery = defineQuery(`
   *[_type == "work" && slug.current == $slug][0]{
-    ${baseWorkFields},
+    ${workFields},
+    "project": *[_type == "project" && references(^._id)]{
+      _id,
+      title,
+      "slug": slug.current,
+      category[]->{
+        _key,
+        name,
+        "slug": slug.current
+      }
+    },
     "related": *[(_type == "event" || _type == "publication" || _type == "relatedProject") && references(^._id)]{
       (_type == "event") => {${eventFields}},
       (_type == "publication") => {${basePublicationFields}},

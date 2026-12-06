@@ -35,8 +35,11 @@
         </template>
       </div> -->
     </div>
+    <figcaption v-if="$slots.customCaption">
+      <slot name="customCaption" />
+    </figcaption>
     <figcaption
-      v-if="image?.caption && !hideCaption"
+      v-else-if="image?.caption && !hideCaption"
       class="figure__caption t-caption"
     >
       <BaseBlocks :blocks="image?.caption" />

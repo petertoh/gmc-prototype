@@ -10,7 +10,7 @@
     </template>
 
     <template #section-2>
-      <!-- <ViewProject :project="project" /> -->
+      <ViewWork :work="work" />
     </template>
   </ViewPage>
 </template>

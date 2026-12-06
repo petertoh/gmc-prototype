@@ -75,7 +75,7 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     link = { path: `/works/${newRouteObj.params.categorySlug}` }
   } else if (
     ['works-categorySlug-projectSlug', 'works-all-projectSlug'].includes(
-      newName,
+      String(newName),
     )
   ) {
     const projectTitle =
@@ -85,6 +85,15 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     label = 'Project: ' + projectTitle
     link = {
       path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}`,
+    }
+  } else if (newName === 'works-categorySlug-projectSlug-workSlug') {
+    const workTitle =
+      projectsNetwork?.projects
+        ?.flatMap((project) => project.works ?? [])
+        .find((work) => work.slug === newRouteObj.params.workSlug)?.title ?? ''
+    label = 'Work: ' + workTitle
+    link = {
+      path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}/${newRouteObj.params.workSlug}`,
     }
   }
   //  else if (queryType === 'work') {

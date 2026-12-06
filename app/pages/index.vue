@@ -33,7 +33,7 @@ const { data: events } = await useSanityQuery<EventsQueryResult>(eventsQuery)
     <h1 class="visually-hidden">Home</h1>
 
     <template #section-1>
-      <ViewEvents :events="events" />
+      <ViewRelated :events="events" />
     </template>
 
     <template #section-2>
