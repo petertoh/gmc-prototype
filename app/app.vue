@@ -32,7 +32,10 @@ provide('projectsNetwork', data.value?.projectsNetwork)
 
 <template>
   <NuxtLayout>
-    <template v-if="['biography'].includes(String($route.name))" #column-left>
+    <template
+      v-if="['biography', 'events', 'about'].includes(String($route.name))"
+      #column-left
+    >
       <div id="layout-left" />
     </template>
     <template v-else-if="data?.categoriesPage" #column-left>

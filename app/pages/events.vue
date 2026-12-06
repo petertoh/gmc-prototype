@@ -1,9 +1,15 @@
 <template>
-  <div>
-    <h1>Current & Upcoming Events</h1>
-  </div>
+  <ViewPage>
+    <template #section-1>
+      <ViewRelated :events="events" />
+    </template>
+  </ViewPage>
 </template>
 
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import { eventsQuery } from '~/assets/groq/events'
+
+const { data: events } = await useSanityQuery<EventsQueryResult>(eventsQuery)
+</script>
 
 <style></style>

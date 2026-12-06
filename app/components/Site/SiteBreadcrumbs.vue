@@ -53,7 +53,7 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     label = 'Works'
     link = { path: '/works' }
   } else if (newName === 'events') {
-    label = 'Current & Upcoming Events'
+    label = 'Current & Upcoming'
     link = { path: '/events' }
   } else if (newName === 'about') {
     label = 'About the Estate'
