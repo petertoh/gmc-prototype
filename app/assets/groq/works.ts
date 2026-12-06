@@ -147,7 +147,7 @@ export const projectQuery = defineQuery(`
   }
 `)
 
-export const worksPageQuery = defineQuery(`
+export const worksOverviewQuery = defineQuery(`
   *[_type == "worksPage"][0]{
     title,
     description,
@@ -156,6 +156,21 @@ export const worksPageQuery = defineQuery(`
       name,
       "slug": slug.current,
       shortDescription
+    }
+  }
+`)
+
+export const worksPageQuery = defineQuery(`
+  *[_type == "worksPage"][0]{
+    title,
+    description,
+    categories[]->{
+      _key,
+      _id,
+      name,
+      "slug": slug.current,
+      description,
+      image{${mediaFields}}
     }
   }
 `)

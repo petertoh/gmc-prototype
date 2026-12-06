@@ -17,6 +17,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 2fr;
+  /* min-height: 100vh; */
   transition: grid-template-columns var(--transition-duration-page) ease;
 
   &:has(.page-view__section:last-of-type:empty) {

@@ -1,19 +1,13 @@
 <template>
-  <div>
-    <h1>Works</h1>
-    <ul>
-      <li v-for="category in categories" :key="category._id">
-        <NuxtLink :to="`/works/${category.slug}`">{{ category.name }}</NuxtLink>
-      </li>
-    </ul>
-  </div>
+  <ViewPage v-if="page">
+    <template #section-1>
+      <ViewWorks :page="page" />
+    </template>
+  </ViewPage>
 </template>
 
 <script lang="ts" setup>
-import { categoriesQuery } from '~/assets/groq/categories'
+import { worksPageQuery } from '~/assets/groq/works'
 
-const { data: categories } =
-  useSanityQuery<CategoriesQueryResult>(categoriesQuery)
+const { data: page } = useSanityQuery<WorksPageQueryResult>(worksPageQuery)
 </script>
-
-<style></style>

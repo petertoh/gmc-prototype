@@ -10,9 +10,6 @@ export const categoryFields = `
   description,
   image{${mediaFields}}
 `
-export const categoriesQuery = defineQuery(
-  `*[_type == "category"]{${categoryFields}}`,
-)
 
 export const categoryQuery = defineQuery(
   `*[_type == "category" && slug.current == $slug][0]{

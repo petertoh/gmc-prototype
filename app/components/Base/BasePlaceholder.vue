@@ -8,7 +8,7 @@
 
 <style scoped>
 .placeholder {
-  /* background-color: #f0f0f0; */
+  position: relative;
   color: #a6a6a6;
   font-size: 14px;
   font-weight: 400;

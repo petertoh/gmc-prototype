@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { projectsNetworkQuery } from '~/assets/groq/projectsNetworkQuery'
-import { worksPageQuery } from '~/assets/groq/works'
+import { worksOverviewQuery } from '~/assets/groq/works'
 
 const { data, error } = await useSanityQuery<{
   projectsNetwork: ProjectsNetworkQueryResult
-  categoriesPage: WorksPageQueryResult
+  categoriesPage: WorksOverviewQueryResult
 }>(`{
   "projectsNetwork": ${projectsNetworkQuery},
-  "categoriesPage": ${worksPageQuery}
+  "categoriesPage": ${worksOverviewQuery}
 }`)
 
 if (error.value) {
