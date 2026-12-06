@@ -1,5 +1,6 @@
 import { defineQuery } from 'groq'
 import { mediaFields } from './media'
+import { baseProjectFields } from './works'
 
 export const categoryFields = `
   _id,
@@ -14,18 +15,10 @@ export const categoriesQuery = defineQuery(
 )
 
 export const categoryQuery = defineQuery(
-  `*[_type == "category" && slug.current == $slug]{${categoryFields}}`,
-)
-
-export const categoriesPageQuery = defineQuery(
-  `*[_type == "worksPage"][0]{
-    title,
-    description,
-    categories[]->{
-      _key,
-      name,
-      "slug": slug.current,
-      shortDescription
+  `*[_type == "category" && slug.current == $slug][0]{
+    ${categoryFields},
+    "projects": *[_type == "project" && references(^._id)]{
+      ${baseProjectFields}
     }
   }`,
 )

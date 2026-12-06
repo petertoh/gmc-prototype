@@ -1,9 +1,7 @@
 <template>
   <div v-if="project" class="project">
     <ViewTitle component="div">Project</ViewTitle>
-    <h1 class="project__title t-heading">
-      <BaseNode :node-type="project._type">{{ project?.title }}</BaseNode>
-    </h1>
+    <ViewPageTitle type="project">{{ project?.title }}</ViewPageTitle>
 
     <div class="project__details">
       <div class="project__detail t-heading">
@@ -35,7 +33,7 @@
       <ViewTitle>Works</ViewTitle>
 
       <div v-if="project.works?.length" class="project__works">
-        <WorkCard
+        <CardWork
           v-for="work in project.works"
           :key="work._key || work._id"
           :work="work"
@@ -52,10 +50,6 @@ const props = defineProps<{
 </script>
 
 <style scoped>
-.project__title {
-  text-align: center;
-  margin: 0 auto 1em;
-}
 .project__details {
   margin-bottom: 2em;
 }

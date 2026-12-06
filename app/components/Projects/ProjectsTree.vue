@@ -30,25 +30,25 @@ const tree = computed(() => {
 
         <ul v-if="category.projects?.length">
           <li v-for="project in category.projects" :key="project._id">
-            <WorkCard :work="project" :inline="true" />
+            <ProjectsTreeWorkNode :work="project" :inline="true" />
 
             <ul v-if="project.works?.length">
               <li v-for="work in project.works" :key="work._id">
-                <WorkCard :work="work" :inline="true" />
+                <ProjectsTreeWorkNode :work="work" :inline="true" />
 
                 <ul v-if="work.related?.length">
                   <li
                     v-for="relatedWork in work.related"
                     :key="relatedWork._id"
                   >
-                    <WorkCard :work="relatedWork" :inline="true" />
+                    <ProjectsTreeWorkNode :work="relatedWork" :inline="true" />
                   </li>
                 </ul>
               </li>
             </ul>
             <ul v-if="project.related?.length">
               <li v-for="relatedWork in project.related" :key="relatedWork._id">
-                <WorkCard :work="relatedWork" :inline="true" />
+                <ProjectsTreeWorkNode :work="relatedWork" :inline="true" />
               </li>
             </ul>
           </li>

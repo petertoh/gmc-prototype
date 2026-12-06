@@ -177,3 +177,16 @@ export const projectQuery = defineQuery(`
     }
   }
 `)
+
+export const worksPageQuery = defineQuery(
+  `*[_type == "worksPage"][0]{
+    title,
+    description,
+    categories[]->{
+      _key,
+      name,
+      "slug": slug.current,
+      shortDescription
+    }
+  }`,
+)

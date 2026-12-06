@@ -13,6 +13,10 @@
         :sizes="'sm:100vw md:100vw lg:100vw xl:100vw 2xl:2000px'"
       />
 
+      <div v-if="$slots.interaction" class="figure__interaction">
+        <slot name="interaction" />
+      </div>
+
       <!-- <div class="figure__palette">
         <template
           v-for="(color, key) of image?.asset?.metadata?.palette"
@@ -31,7 +35,10 @@
         </template>
       </div> -->
     </div>
-    <figcaption v-if="image?.caption" class="figure__caption t-caption">
+    <figcaption
+      v-if="image?.caption && !hideCaption"
+      class="figure__caption t-caption"
+    >
       <BaseBlocks :blocks="image?.caption" />
     </figcaption>
   </figure>
@@ -40,6 +47,7 @@
 <script setup lang="ts">
 const props = defineProps<{
   image?: MediaFields | null
+  hideCaption?: boolean
 }>()
 
 const aspectRatio = computed(() => {
@@ -84,6 +92,23 @@ const aspectRatio = computed(() => {
   flex: 1 0 var(--width-gutter);
   height: 0.5rem;
 } */
+
+.figure__interaction {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  z-index: 1;
+  > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
 
 .figure__caption {
   opacity: 0.6;

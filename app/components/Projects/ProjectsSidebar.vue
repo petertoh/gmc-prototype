@@ -257,22 +257,22 @@ const currentRelatedWorks = computed(() => {
     </div>
 
     <div v-if="currentProject" class="projects-sidebar__title">
-      <WorkCard :work="currentProject" />
+      <ProjectsTreeWorkNode :work="currentProject" />
     </div>
 
     <div v-if="currentWork" class="projects-sidebar__title">
       <!-- <h3>Current Work</h3> -->
-      <WorkCard :work="currentWork" />
+      <ProjectsTreeWorkNode :work="currentWork" />
     </div>
 
     <div v-if="currentRelatedProject" class="projects-sidebar__title">
       <!-- <h3>Current Related Project</h3> -->
-      <WorkCard :work="currentRelatedProject" />
+      <ProjectsTreeWorkNode :work="currentRelatedProject" />
     </div>
 
     <div v-if="currentEvent" class="projects-sidebar__title">
       <!-- <h3>Current Event</h3> -->
-      <WorkCard :work="currentEvent" />
+      <ProjectsTreeWorkNode :work="currentEvent" />
     </div>
 
     <div v-if="currentYear" class="projects-sidebar__title">
@@ -287,7 +287,7 @@ const currentRelatedWorks = computed(() => {
       <ul>
         <li v-for="project in currentProjects" :key="project._id">
           <!-- <h3>{{ project.title }}</h3> -->
-          <WorkCard :work="project" :inline="true" />
+          <ProjectsTreeWorkNode :work="project" :inline="true" />
           <!-- <p v-if="project.description">
             <SanityContent :value="project.description" />
           </p> -->
@@ -300,7 +300,7 @@ const currentRelatedWorks = computed(() => {
       <ul>
         <li v-for="work in currentWorks" :key="work._id">
           <!-- <h3>{{ work.title }}</h3> -->
-          <WorkCard :work="work" :inline="true" />
+          <ProjectsTreeWorkNode :work="work" :inline="true" />
           <!-- <p v-if="work.description">
             <SanityContent :value="work.description" />
           </p> -->
@@ -313,7 +313,7 @@ const currentRelatedWorks = computed(() => {
       <ul>
         <li v-for="work in currentRelatedWorks" :key="work._id">
           <!-- <h3>{{ work.title }}</h3> -->
-          <WorkCard :work="work" :inline="true" />
+          <ProjectsTreeWorkNode :work="work" :inline="true" />
           <!-- <p v-if="work.description">
             <SanityContent :value="work.description" />
           </p> -->

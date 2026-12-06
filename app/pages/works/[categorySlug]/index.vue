@@ -1,5 +1,9 @@
 <template>
-  <div>{{ title }}</div>
+  <ViewPage>
+    <template #section-1>
+      <ViewCategory :category="category" />
+    </template>
+  </ViewPage>
 </template>
 
 <script setup lang="ts">
@@ -8,8 +12,7 @@ import { categoryQuery } from '~/assets/groq/categories'
 const route = useRoute()
 const categorySlug = route.params.categorySlug as string
 
-const { data: category } = useSanityQuery<Category[]>(categoryQuery, {
+const { data: category } = useSanityQuery<CategoryQueryResult>(categoryQuery, {
   slug: categorySlug,
 })
-const title = computed(() => category.value?.[0]?.name || '')
 </script>

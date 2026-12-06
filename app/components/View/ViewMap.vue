@@ -30,7 +30,7 @@
 
 <script lang="ts" setup>
 defineProps<{
-  page: CategoriesPageQueryResult
+  page: WorksPageQueryResult
 }>()
 </script>
 

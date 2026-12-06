@@ -16,4 +16,6 @@
   --width-gutter-small: 6px;
 
   --spacing-view-item: 1.25rem;
+
+  --transition-duration-page: 0.4s;
 }
