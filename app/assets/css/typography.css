@@ -7,11 +7,12 @@ body {
   font-family: var(--font-family-main);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, .t-heading {
   font-family: var(--font-family-medium);
   font-weight: 400;
 }
 
+h4, h5, h6,
 a,
 .t-breadcrumb {
   font-family: var(--font-family-sub-capt);

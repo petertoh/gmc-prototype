@@ -4,6 +4,6 @@
 
 <style scoped>
 .view-body {
-  padding: 0 6px;
+  padding: 0 var(--width-gutter-small);
 }
 </style>

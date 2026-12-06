@@ -11,7 +11,7 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/index.css'],
   devtools: { enabled: true },
-  modules: ['@nuxtjs/sanity'],
+  modules: ['@nuxtjs/sanity', '@nuxt/image'],
   sanity: {
     projectId: 'frpm2ucf',
     dataset: 'production',
@@ -21,6 +21,12 @@ export default defineNuxtConfig({
       enabled: true,
       schemaTypesPath: '../studio-gmc-prototype/schemaTypes',
       queryPaths: ['./app/assets/groq/*.ts'],
+    },
+  },
+  image: {
+    sanity: {
+      projectId: 'frpm2ucf',
+      dataset: 'production',
     },
   },
 })

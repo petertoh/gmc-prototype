@@ -1,21 +1,26 @@
 <template>
   <div class="map-view">
-    <ViewTitle>{{ page?.title }}</ViewTitle>
+    <ViewTitle v-if="$route.name === 'index'">{{ page?.title }}</ViewTitle>
 
-    <ViewBody v-if="page?.description">
+    <ViewBody v-if="$route.name === 'index' && page?.description">
       <BaseBlocks :blocks="page.description" />
     </ViewBody>
 
     <div class="map-view__constellation">
-      <ProjectsConstellation />
+      <BasePlaceholder> Projects Constellation Placeholder </BasePlaceholder>
+      <!-- <ProjectsConstellation /> -->
     </div>
 
-    <ViewBody v-if="page?.categories?.length">
+    <ViewBody v-if="$route.name === 'index' && page?.categories?.length">
       <ul class="map-view__categories">
         <li v-for="category in page.categories" :key="category._key">
-          <NuxtLink :to="`/works/${category.slug}`">{{
-            category.name
-          }}</NuxtLink>
+          <NuxtLink
+            :to="`/works/${category.slug}`"
+            class="map-view__category-link"
+          >
+            <span class="map-view__category-tag">Category: </span>
+            <span>{{ category.name }}</span>
+          </NuxtLink>
           <div>{{ category.shortDescription }}</div>
         </li>
       </ul>
@@ -36,6 +41,10 @@ defineProps<{
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
+  padding: var(--width-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .map-view__categories {
   list-style: none;
@@ -49,6 +58,14 @@ defineProps<{
     width: 1em;
     margin-left: -1em;
     color: blue;
+  }
+}
+
+.map-view__category-tag {
+  display: none;
+  .map-view__category-link:hover & {
+    display: inline;
+    opacity: 0.4;
   }
 }
 </style>

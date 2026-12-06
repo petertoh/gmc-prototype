@@ -1,4 +1,3 @@
-// import { personFields } from './personFields'
 import { defineQuery } from 'groq'
 import { projectFields } from './works'
 import { categoryFields } from './categories'

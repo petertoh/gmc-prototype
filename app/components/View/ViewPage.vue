@@ -1,11 +1,12 @@
 <template>
   <div class="page-view">
-    <div class="page-view__content">
-      <slot />
-    </div>
-    <div class="page-view__extras">
-      <slot name="extras" />
-    </div>
+    <section class="page-view__section">
+      <slot name="section-1" />
+    </section>
+
+    <section class="page-view__content">
+      <slot name="section-2" />
+    </section>
   </div>
 </template>
 
@@ -15,9 +16,9 @@
 .page-view {
   flex: 1;
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 2fr;
 }
-.page-view__extras {
-  border-left: 1px solid;
+.page-view__section:first-of-type {
+  border-right: 1px solid;
 }
 </style>

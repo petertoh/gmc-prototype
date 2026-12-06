@@ -1,4 +1,5 @@
 export const mediaFields = `
+  _key,
   asset->{
     _id,
     url,
@@ -6,7 +7,9 @@ export const mediaFields = `
       dimensions{
         width,
         height
-      }
+      },
+      lqip,
+      palette
     }
   },
   caption

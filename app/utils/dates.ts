@@ -1,4 +1,4 @@
-export type DateRangeFormat = 'year' | 'dateTime'
+export type DateRangeFormat = 'year' | 'date' | 'dateTime'
 
 export interface DateRange {
   format: DateRangeFormat
@@ -7,7 +7,7 @@ export interface DateRange {
   onGoing: boolean
 }
 
-// Reduces the year/dateTime variants of `dates` to a single start/end shape
+// Reduces the year/date/dateTime variants of `dates` to a single start/end shape
 export function normalizeDates(
   dates: DateFields | null | undefined,
 ): DateRange | null {
@@ -18,6 +18,14 @@ export function normalizeDates(
       format: 'year',
       start: dates.startYear,
       end: dates.endYear || undefined,
+      onGoing,
+    }
+  }
+  if (dates.dateFormat === 'date' && dates.startDate) {
+    return {
+      format: 'date',
+      start: dates.startDate,
+      end: dates.endDate || undefined,
       onGoing,
     }
   }
@@ -32,14 +40,14 @@ export function normalizeDates(
   return null
 }
 
-// `year` values look like "2020" or "2020-01-01"; `dateTime` values use the local year
+// `year` and `date` values start with the year ("2020", "2020-01-01"); `dateTime` values use the local year
 export function yearOf(
   value: string | null | undefined,
   format: DateRangeFormat,
 ): number | undefined {
   if (!value) return undefined
   const year =
-    format === 'year' ? parseInt(value, 10) : new Date(value).getFullYear()
+    format === 'dateTime' ? new Date(value).getFullYear() : parseInt(value, 10)
   return Number.isNaN(year) ? undefined : year
 }
 

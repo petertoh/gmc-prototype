@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { biographyQuery } from '~/assets/groq/biography'
+import { biographyIntroQuery } from '~/assets/groq/biography'
 import { exploreQuery } from '~/assets/groq/explore'
+import { eventsQuery } from '~/assets/groq/events'
 
 /**
  * Explore Mode
@@ -21,7 +22,8 @@ watchEffect(() => (isExplore.value = useRoute().query?.explore === 'true'))
  * Home page mode
  */
 const { data: biography } =
-  await useSanityQuery<BiographyQueryResult>(biographyQuery)
+  await useSanityQuery<BiographyIntroQueryResult>(biographyIntroQuery)
+const { data: events } = await useSanityQuery<EventsQueryResult>(eventsQuery)
 </script>
 
 <template>
@@ -30,17 +32,12 @@ const { data: biography } =
   <ViewPage v-else>
     <h1 class="visually-hidden">Home</h1>
 
-    <div class="home">
-      <ViewTitle>{{ biography?.title }}</ViewTitle>
-      <ViewBody>
-        <BaseBlocks :blocks="biography?.intro || undefined" />
-      </ViewBody>
-    </div>
+    <template #section-1>
+      <ViewEvents :events="events" />
+    </template>
 
-    <template #extras>
-      <div class="extras-content">
-        <ViewTitle>Current & Upcoming</ViewTitle>
-      </div>
+    <template #section-2>
+      <ViewBiographyIntro :biography="biography" />
     </template>
   </ViewPage>
 </template>

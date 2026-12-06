@@ -8,6 +8,9 @@ body {
 a {
   text-decoration: none;
   font-family: inherit;
+  &:visited {
+    color: blue;
+  }
   /* .layout__breadcrumbs &,
   p & {
     display: inline;

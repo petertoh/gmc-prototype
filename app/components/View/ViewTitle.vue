@@ -1,13 +1,17 @@
 <template>
-  <h2>
+  <component :is="component || 'h2'" class="view-title t-heading">
     <slot />
-  </h2>
+  </component>
 </template>
 
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+defineProps<{
+  component?: string
+}>()
+</script>
 
 <style scoped>
-h2 {
+.view-title {
   padding-left: var(--width-gutter);
   margin-top: 0;
 }

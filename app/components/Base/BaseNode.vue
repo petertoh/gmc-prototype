@@ -1,5 +1,6 @@
 <template>
   <NuxtLink
+    v-if="link"
     :to="link.to"
     class="node"
     :class="[
@@ -11,11 +12,23 @@
   >
     <slot />
   </NuxtLink>
+  <span
+    v-else
+    class="node"
+    :class="[
+      `node--${nodeType}`,
+      {
+        't-label': !['category', 'project', 'work'].includes(nodeType),
+      },
+    ]"
+  >
+    <slot />
+  </span>
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{
-  link: any
+  link?: any
   nodeType: string
 }>()
 </script>

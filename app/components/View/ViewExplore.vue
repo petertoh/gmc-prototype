@@ -1,13 +1,13 @@
 <template>
-  <div class="explore">
+  <div class="explore-view">
     <ClientOnly>
       <div
         v-for="slide in slides"
         :key="slide._key || slide._id"
-        class="explore__slide"
+        class="explore-view__slide"
         v-show="currentSlide === slides.indexOf(slide)"
       >
-        <div class="explore__slide-content">
+        <div class="explore-view__slide-content">
           <div v-if="slide._type === 'text'">
             <BaseBlocks :blocks="slide.text" />
           </div>
@@ -16,7 +16,7 @@
         <button
           type="button"
           @click="changeSlides"
-          class="explore__slide-button"
+          class="explore-view__slide-button"
         >
           <span class="visually-hidden">Next</span>
         </button>
@@ -147,14 +147,14 @@ watchEffect(() => {
 </script>
 
 <style scoped>
-.explore {
+.explore-view {
   height: 100lvh;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.explore__slide {
+.explore-view__slide {
   position: relative;
   width: 400px;
   height: 400px;
@@ -164,14 +164,14 @@ watchEffect(() => {
   justify-content: center;
   align-items: center;
 }
-.explore__slide[v-show='true'] {
+.explore-view__slide[v-show='true'] {
   display: block;
 }
-.explore__slide-content {
+.explore-view__slide-content {
   text-align: center;
   max-width: 10em;
 }
-.explore__slide-button {
+.explore-view__slide-button {
   position: absolute;
   width: 100%;
   height: 100%;

@@ -6,12 +6,30 @@
         '--image-aspect-ratio': aspectRatio,
       }"
     >
-      <SanityImage
+      <MediaSanityImage
         v-if="image"
-        :asset-id="image?.asset?._id"
-        w="600"
-        auto="format"
+        :image="image"
+        :alt="image?.alt"
+        :sizes="'sm:100vw md:100vw lg:100vw xl:100vw 2xl:2000px'"
       />
+
+      <div class="figure__palette">
+        <template
+          v-for="(color, key) of image?.asset?.metadata?.palette"
+          :key="key"
+        >
+          <div
+            v-if="typeof color === 'object' && color !== null"
+            class="figure__palette-color"
+            :style="{
+              backgroundColor: color?.background
+                ? color.background
+                : 'transparent',
+              '--color-population': color?.population ? color.population : 0,
+            }"
+          />
+        </template>
+      </div>
     </div>
     <figcaption v-if="image?.caption" class="figure__caption t-caption">
       <BaseBlocks :blocks="image?.caption" />
@@ -47,19 +65,24 @@ const aspectRatio = computed(() => {
   height: auto;
   aspect-ratio: var(--image-aspect-ratio);
   position: relative;
-  &:after {
-    content: '';
-    display: block;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: white;
-    border: 1px solid black;
-    z-index: 1;
-    animation: fade-reveal 0.1s ease 0.2s forwards;
+}
+
+.figure__palette {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  display: none;
+  .figure:hover & {
+    display: flex;
   }
+}
+
+.figure__palette-color {
+  flex: max(var(--color-population), 1) 1 auto;
+  width: 1rem;
 }
 
 .figure__caption {

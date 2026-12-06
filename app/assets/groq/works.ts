@@ -1,4 +1,8 @@
+import { defineQuery } from 'groq'
 import { mediaFields } from './media'
+import { datesFields } from './dates'
+import { eventFields } from './events'
+import { basePublicationFields } from './publications'
 
 export const workCategoryFields = `
   _id,
@@ -18,14 +22,7 @@ export const baseWorkFields = `
   _type,
   title,
   "slug": slug.current,
-  dates{
-    dateFormat,
-    startYear,
-    endYear,
-    onGoing,
-    startTime,
-    endTime
-  },
+  dates{${datesFields}},
   media[0..2]{${mediaFields}}
 `
 
@@ -40,14 +37,7 @@ export const workFields = `
   _type,
   title,
   "slug": slug.current,
-  dates{
-    dateFormat,
-    startYear,
-    endYear,
-    onGoing,
-    startTime,
-    endTime
-  },
+  dates{${datesFields}},
   media[]{${mediaFields}},
   description,
   workForm[]->{
@@ -65,23 +55,16 @@ export const workFields = `
   },
   dimensions
 `
-
-export const projectFields = `
+export const baseProjectFields = `
   _id,
   _type,
   title,
   "slug": slug.current,
-  dates{
-    dateFormat,
-    startYear,
-    endYear,
-    onGoing,
-    startTime,
-    endTime
-  },
+  dates{${datesFields}},
   media[]{${mediaFields}},
   description,
   workForm[]->{
+    _key,
     _id,
     _type,
     name,
@@ -100,7 +83,11 @@ export const projectFields = `
     _type,
     name,
     "slug": slug.current
-  },
+  }
+`
+
+export const projectFields = `
+  ${baseProjectFields},
   works[]->{
     ${workFields},
     related[]->{
@@ -110,14 +97,7 @@ export const projectFields = `
       title,
       "slug": slug.current,
       eventType,
-      dates{
-        dateFormat,
-        startYear,
-        endYear,
-        onGoing,
-        startTime,
-        endTime
-      },
+      dates{${datesFields}},
       media[]{${mediaFields}},
       description,
       workForm[]->{
@@ -151,14 +131,7 @@ export const projectFields = `
     title,
     "slug": slug.current,
     eventType,
-    dates{
-      dateFormat,
-      startYear,
-      endYear,
-      onGoing,
-      startTime,
-      endTime
-    },
+    dates{${datesFields}},
     media[]{${mediaFields}},
     description,
     workForm[]->{
@@ -185,3 +158,22 @@ export const projectFields = `
     }
   }
 `
+
+export const projectQuery = defineQuery(`
+  *[_type == "project" && slug.current == $slug][0]{
+    ${baseProjectFields},
+    works[]->{
+      _key,
+      ${baseWorkFields},
+      workForm[]->{
+        _id,
+        name,
+        "slug": slug.current
+      },
+    },
+    "related": *[(_type == "event" || _type == "publication") && references(^._id)]{
+      (_type == "event") => {${eventFields}},
+      (_type == "publication") => {${basePublicationFields}}
+    }
+  }
+`)
