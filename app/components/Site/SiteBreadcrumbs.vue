@@ -28,75 +28,94 @@ const { breadcrumbs, addBreadcrumb } = useBreadcrumbs()
 watch(
   () => useRoute().fullPath,
   () => {
-    let label = ''
-    let link = {}
     const newRouteObj = useRoute()
-    const newName = newRouteObj.name
-    const newQuery = newRouteObj.query
-    if (!newName) return
-    if (newName === 'biography') {
-      label = 'Biography'
-      link = { path: '/biography' }
-    } else if (newName === 'works') {
-      label = 'Works'
-      link = { path: '/works' }
-    } else if (newName === 'events') {
-      label = 'Current & Upcoming Events'
-      link = { path: '/events' }
-    } else if (newName === 'about') {
-      label = 'About the Estate'
-      link = { path: '/about' }
-    } else if (newName === 'index') {
-      if (newQuery?.explore === 'true') {
-        label = 'Explore'
-        link = { path: '/', query: { explore: 'true' } }
-      } else {
-        label = 'Home'
-        link = { path: '/' }
-      }
-    } else if (newName === 'works-categorySlug') {
-      const categoryTitle =
-        projectsNetwork?.categories?.find(
-          (category) => category.slug === newRouteObj.params.categorySlug,
-        )?.name ?? ''
-      label = 'Category: ' + categoryTitle
-      link = { path: `/works/${newRouteObj.params.categorySlug}` }
-    } else if (newQuery?.explored) {
-    }
-    //  else if (queryType === 'work') {
-    //   const workTitle =
-    //     projectsNetwork?.projects
-    //       ?.flatMap((project) => project.works ?? [])
-    //       .find((work) => work.slug === newQuery.work)?.title ?? ''
-    //   label = 'Work: ' + workTitle
-    // } else if (queryType === 'related') {
-    //   const relatedTitle =
-    //     projectsNetwork?.projects
-    //       ?.flatMap((project) => [project, ...(project.works ?? [])])
-    //       .find((work) => work.slug === newQuery.related)?.title ?? ''
-    //   label = 'Related: ' + relatedTitle
-    // } else if (queryType === 'workForm') {
-    //   const workFormTitle =
-    //     projectsNetwork?.projects
-    //       ?.flatMap((project) => [project, ...(project.works ?? [])])
-    //       .find((work) =>
-    //         work.workForm?.some((form) => form.slug === newQuery.workForm),
-    //       )
-    //       ?.workForm?.find((form) => form.slug === newQuery.workForm)?.name ??
-    //     ''
-    //   label = 'Form: ' + workFormTitle
-    // } else if (queryType === 'year') {
-    //   label = 'Year: ' + label
-    // } else if (queryType === 'years') {
-    //   label = 'Years: ' + label
-    // }
+    if (!newRouteObj.name) return
+    const { link, label } = getBreadcrumbLinkAndLabel(newRouteObj)
+    if (!label) return
     // Update breadcrumbs based on the new query
     addBreadcrumb({
       link,
       label,
     })
   },
+  { immediate: true },
 )
+
+function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
+  let label = ''
+  let link = {}
+  const newName = newRouteObj.name
+  const newQuery = newRouteObj.query
+  if (newName === 'biography') {
+    label = 'Biography'
+    link = { path: '/biography' }
+  } else if (newName === 'works') {
+    label = 'Works'
+    link = { path: '/works' }
+  } else if (newName === 'events') {
+    label = 'Current & Upcoming Events'
+    link = { path: '/events' }
+  } else if (newName === 'about') {
+    label = 'About the Estate'
+    link = { path: '/about' }
+  } else if (newName === 'index') {
+    if (newQuery?.explore === 'true') {
+      label = 'Explore'
+      link = { path: '/', query: { explore: 'true' } }
+    } else {
+      label = 'Home'
+      link = { path: '/' }
+    }
+  } else if (newName === 'works-categorySlug') {
+    const categoryTitle =
+      projectsNetwork?.categories?.find(
+        (category) => category.slug === newRouteObj.params.categorySlug,
+      )?.name ?? ''
+    label = 'Category: ' + categoryTitle
+    link = { path: `/works/${newRouteObj.params.categorySlug}` }
+  } else if (
+    ['works-categorySlug-projectSlug', 'works-all-projectSlug'].includes(
+      newName,
+    )
+  ) {
+    const projectTitle =
+      projectsNetwork?.projects?.find(
+        (project) => project.slug === newRouteObj.params.projectSlug,
+      )?.title ?? ''
+    label = 'Project: ' + projectTitle
+    link = {
+      path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}`,
+    }
+  }
+  //  else if (queryType === 'work') {
+  //   const workTitle =
+  //     projectsNetwork?.projects
+  //       ?.flatMap((project) => project.works ?? [])
+  //       .find((work) => work.slug === newQuery.work)?.title ?? ''
+  //   label = 'Work: ' + workTitle
+  // } else if (queryType === 'related') {
+  //   const relatedTitle =
+  //     projectsNetwork?.projects
+  //       ?.flatMap((project) => [project, ...(project.works ?? [])])
+  //       .find((work) => work.slug === newQuery.related)?.title ?? ''
+  //   label = 'Related: ' + relatedTitle
+  // } else if (queryType === 'workForm') {
+  //   const workFormTitle =
+  //     projectsNetwork?.projects
+  //       ?.flatMap((project) => [project, ...(project.works ?? [])])
+  //       .find((work) =>
+  //         work.workForm?.some((form) => form.slug === newQuery.workForm),
+  //       )
+  //       ?.workForm?.find((form) => form.slug === newQuery.workForm)?.name ??
+  //     ''
+  //   label = 'Form: ' + workFormTitle
+  // } else if (queryType === 'year') {
+  //   label = 'Year: ' + label
+  // } else if (queryType === 'years') {
+  //   label = 'Years: ' + label
+  // }
+  return { label, link }
+}
 </script>
 
 <style scoped>

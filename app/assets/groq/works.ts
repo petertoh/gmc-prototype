@@ -4,6 +4,40 @@ import { datesFields } from './dates'
 import { eventFields } from './events'
 import { basePublicationFields } from './publications'
 
+const relatedProjectFields = `
+  _key,
+  _id,
+  _type,
+  title,
+  "slug": slug.current,
+  dates{${datesFields}},
+  media[]{${mediaFields}},
+  description,
+  workForm[]->{
+    _id,
+    _type,
+    name,
+    "slug": slug.current,
+    description
+  },
+  medium[]->{
+    _id,
+    _type,
+    name,
+    "slug": slug.current
+  },
+  dimensions,
+  artist[]->{
+    _key,
+    _type,
+    name,
+    "slug": slug.current,
+    role,
+    bio
+  },
+  isImpossibleProject
+`
+
 export const workCategoryFields = `
   _id,
   name,
@@ -55,6 +89,7 @@ export const workFields = `
   },
   dimensions
 `
+
 export const baseProjectFields = `
   _id,
   _type,
@@ -89,73 +124,7 @@ export const baseProjectFields = `
 export const projectFields = `
   ${baseProjectFields},
   works[]->{
-    ${workFields},
-    related[]->{
-      _key,
-      _id,
-      _type,
-      title,
-      "slug": slug.current,
-      eventType,
-      dates{${datesFields}},
-      media[]{${mediaFields}},
-      description,
-      workForm[]->{
-          _id,
-          _type,
-          name,
-          "slug": slug.current,
-          description
-        },
-      medium[]->{
-        _id,
-        _type,
-        name,
-        "slug": slug.current
-      },
-      dimensions,
-      artist[]->{
-        _key,
-        _type,
-        name,
-        "slug": slug.current,
-        role,
-        bio
-      }
-    }
-  },
-  related[]->{
-    _key,
-    _id,
-    _type,
-    title,
-    "slug": slug.current,
-    eventType,
-    dates{${datesFields}},
-    media[]{${mediaFields}},
-    description,
-    workForm[]->{
-      _id,
-      _type,
-      name,
-      "slug": slug.current,
-      description
-    },
-    medium[]->{
-      _id,
-      _type,
-      name,
-      "slug": slug.current
-    },
-    dimensions,
-    artist[]->{
-      _key,
-      _type,
-      name,
-      "slug": slug.current,
-      role,
-      bio
-    }
+    ${workFields}
   }
 `
 
@@ -163,7 +132,6 @@ export const projectQuery = defineQuery(`
   *[_type == "project" && slug.current == $slug][0]{
     ${baseProjectFields},
     works[]->{
-      _key,
       ${baseWorkFields},
       workForm[]->{
         _id,
@@ -171,15 +139,16 @@ export const projectQuery = defineQuery(`
         "slug": slug.current
       },
     },
-    "related": *[(_type == "event" || _type == "publication") && references(^._id)]{
+    "related": *[(_type == "event" || _type == "publication" || _type == "relatedProject") && references(^._id)]{
       (_type == "event") => {${eventFields}},
-      (_type == "publication") => {${basePublicationFields}}
+      (_type == "publication") => {${basePublicationFields}},
+      (_type == "relatedProject") => {${relatedProjectFields}}
     }
   }
 `)
 
-export const worksPageQuery = defineQuery(
-  `*[_type == "worksPage"][0]{
+export const worksPageQuery = defineQuery(`
+  *[_type == "worksPage"][0]{
     title,
     description,
     categories[]->{
@@ -188,5 +157,16 @@ export const worksPageQuery = defineQuery(
       "slug": slug.current,
       shortDescription
     }
-  }`,
-)
+  }
+`)
+
+export const workPageQuery = defineQuery(`
+  *[_type == "work" && slug.current == $slug][0]{
+    ${baseWorkFields},
+    "related": *[(_type == "event" || _type == "publication" || _type == "relatedProject") && references(^._id)]{
+      (_type == "event") => {${eventFields}},
+      (_type == "publication") => {${basePublicationFields}},
+      (_type == "relatedProject") => {${relatedProjectFields}}
+    }
+  }
+`)

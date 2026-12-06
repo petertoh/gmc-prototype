@@ -21,7 +21,8 @@ export const eventFields = `
     _key,
     title,
     "slug": slug.current,
-    category[0]->{"slug": slug.current}
+    category[0]->{"slug": slug.current},
+    isImpossibleProject
   }
 `
 

@@ -9,14 +9,15 @@ export const basePublicationFields = `
     name,
     "slug": slug.current
   },
+  link,
+  isImpossibleProject,
   relatedProjects[]->{
     _id,
     title,
     "slug": slug.current,
     category[0]->{
       "slug": slug.current
-    }
-  },
-  isImpossibleProject,
-  link
+    },
+    isImpossibleProject
+  }
 `

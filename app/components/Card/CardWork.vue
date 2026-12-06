@@ -12,7 +12,7 @@
     </h3>
 
     <NuxtLink
-      :to="`/${$route.params.categorySlug || 'all'}/${$route.params.projectSlug}/${work.slug}`"
+      :to="`/works/${$route.params.categorySlug || 'all'}/${$route.params.projectSlug}/${work.slug}`"
       class="work-card__link"
     >
       <span class="visually-hidden">{{ work.title }} details</span>

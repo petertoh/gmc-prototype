@@ -1,7 +1,7 @@
 <template>
   <ViewPage>
     <template #section-1>
-      <ViewProjectRelated
+      <ViewRelated
         :events="project?.related?.filter((e) => e._type === 'event') || []"
         :publications="
           project?.related?.filter((e) => e._type === 'publication') || []
