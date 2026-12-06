@@ -1,8 +1,8 @@
 <template>
   <h4>
-    <NuxtLink v-if="to" :to="to">
+    <LinkRevealHref v-if="to" :href="to">
       <slot />
-    </NuxtLink>
+    </LinkRevealHref>
     <template v-else>
       <slot />
     </template>
