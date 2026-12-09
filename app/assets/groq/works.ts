@@ -32,8 +32,7 @@ const relatedProjectFields = `
     _type,
     name,
     "slug": slug.current,
-    role,
-    bio
+    link
   },
   isImpossibleProject
 `

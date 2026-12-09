@@ -7,7 +7,8 @@ export const basePublicationFields = `
   publisher[]->{
     _id,
     name,
-    "slug": slug.current
+    "slug": slug.current,
+    link
   },
   link,
   isImpossibleProject,
