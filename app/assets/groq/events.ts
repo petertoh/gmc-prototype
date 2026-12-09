@@ -1,20 +1,27 @@
 import { datesFields } from './dates'
-import { personFields } from './person'
 import { defineQuery } from 'groq'
 
-export const eventFields = `
+export const eventNodeFields = `
   _id,
   _type,
   title,
   "slug": slug.current,
   eventType,
   dates{${datesFields}},
-  venue->{name, location},
+  isImpossibleProject,
+  relatedProjects,
+  relatedWorks
+`
+
+export const eventItemFields = `
+  _id,
+  _type,
+  title,
+  "slug": slug.current,
+  eventType,
+  dates{${datesFields}},
+  venue->{name, location, link},
   description,
-  curator[]->{
-    _key,
-    ${personFields}
-  },
   link,
   isImpossibleProject,
   relatedProjects[]->{
@@ -27,5 +34,9 @@ export const eventFields = `
 `
 
 export const eventsQuery = defineQuery(
-  `*[_type == "event" && defined(dates) && (dates.startTime >= now() || dates.endTime >= now())]{${eventFields}}`,
+  `*[_type == "event" && defined(dates) && (dates.startTime >= now() || dates.endTime >= now())]{${eventItemFields}}`,
+)
+
+export const currentEventsQuery = defineQuery(
+  `*[_type == "event" && defined(dates) && (dates.startTime >= now() || dates.endTime >= now())]{${eventItemFields}}`,
 )

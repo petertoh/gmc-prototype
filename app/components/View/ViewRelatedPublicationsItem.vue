@@ -1,6 +1,13 @@
 <template>
   <BaseListingItem v-if="publication" tag="Publication">
-    <BaseListingItemTitle :to="publication.link">
+    <BaseListingItemTitle
+      :to="
+        publication.isImpossibleProject
+          ? `/impossible/${publication.slug}`
+          : publication.link
+      "
+      :is-impossible="publication.isImpossibleProject"
+    >
       {{ publication.title }}
     </BaseListingItemTitle>
 

@@ -12,7 +12,10 @@ import { categoryQuery } from '~/assets/groq/categories'
 const route = useRoute()
 const categorySlug = route.params.categorySlug as string
 
-const { data: category } = useSanityQuery<CategoryQueryResult>(categoryQuery, {
-  slug: categorySlug,
-})
+const { data: category } = await useSanityQuery<CategoryQueryResult>(
+  categoryQuery,
+  {
+    slug: categorySlug,
+  },
+)
 </script>

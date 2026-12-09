@@ -21,9 +21,9 @@ defineProps<{
 .listing-item {
   padding-bottom: var(--spacing-view-item);
 }
-.listing-item__article--impossible {
-  background-color: var(--background-color-impossible);
-}
+/* .listing-item__article--impossible {
+  border: 1px solid var(--background-color-impossible);
+} */
 .listing-item__tag {
   margin: 0 0.25em 0 0;
   text-transform: capitalize;

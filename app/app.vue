@@ -4,10 +4,10 @@ import { worksOverviewQuery } from '~/assets/groq/works'
 
 const { data, error } = await useSanityQuery<{
   projectsNetwork: ProjectsNetworkQueryResult
-  categoriesPage: WorksOverviewQueryResult
+  categoriesOverview: WorksOverviewQueryResult
 }>(`{
   "projectsNetwork": ${projectsNetworkQuery},
-  "categoriesPage": ${worksOverviewQuery}
+  "categoriesOverview": ${worksOverviewQuery}
 }`)
 
 if (error.value) {
@@ -38,8 +38,8 @@ provide('projectsNetwork', data.value?.projectsNetwork)
     >
       <div id="layout-left" />
     </template>
-    <template v-else-if="data?.categoriesPage" #column-left>
-      <ViewMap :page="data.categoriesPage" />
+    <template v-else-if="data?.categoriesOverview" #column-left>
+      <ViewMap :page="data.categoriesOverview" />
     </template>
 
     <NuxtPage />

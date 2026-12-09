@@ -1,4 +1,15 @@
-export const basePublicationFields = `
+export const publicationNodeFields = `
+  _id,
+  _type,
+  title,
+  "slug": slug.current,
+  publicationDate,
+  isImpossibleProject,
+  relatedProjects,
+  relatedWorks
+`
+
+export const publicationItemFields = `
   _id,
   _type,
   title,
@@ -22,3 +33,7 @@ export const basePublicationFields = `
     isImpossibleProject
   }
 `
+
+export const publicationsQuery = defineQuery(
+  `*[_type == "publication"]{${publicationItemFields}}`,
+)

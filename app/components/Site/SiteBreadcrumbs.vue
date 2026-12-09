@@ -1,14 +1,16 @@
 <template>
   <div class="site-breadcrumbs">
     <nav class="site-breadcrumbs__nav">
-      <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
-        <NuxtLink
-          :to="breadcrumb.link"
-          class="site-breadcrumbs__breadcrumb t-breadcrumb"
-          >{{ breadcrumb.label }}</NuxtLink
-        >
-        <span class="site-breadcrumbs__separator">•</span>
-      </template>
+      <ClientOnly>
+        <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
+          <NuxtLink
+            :to="breadcrumb.link"
+            class="site-breadcrumbs__breadcrumb t-breadcrumb"
+            >{{ breadcrumb.label }}</NuxtLink
+          >
+          <span class="site-breadcrumbs__separator">•</span>
+        </template>
+      </ClientOnly>
       <NuxtLink
         :to="{ path: '/', query: { explore: 'true' } }"
         class="site-breadcrumbs__breadcrumb t-breadcrumb"
@@ -88,9 +90,9 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     }
   } else if (newName === 'works-categorySlug-projectSlug-workSlug') {
     const workTitle =
-      projectsNetwork?.projects
-        ?.flatMap((project) => project.works ?? [])
-        .find((work) => work.slug === newRouteObj.params.workSlug)?.title ?? ''
+      projectsNetwork?.works?.find(
+        (work) => work.slug === newRouteObj.params.workSlug,
+      )?.title ?? ''
     label = 'Work: ' + workTitle
     link = {
       path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}/${newRouteObj.params.workSlug}`,

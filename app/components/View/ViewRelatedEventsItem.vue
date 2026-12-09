@@ -3,7 +3,10 @@
     :tag="event.eventType"
     :is-impossible="event.isImpossibleProject"
   >
-    <BaseListingItemTitle :to="event.link">
+    <BaseListingItemTitle
+      :to="event.isImpossibleProject ? `/impossible/${event.slug}` : event.link"
+      :is-impossible="event.isImpossibleProject"
+    >
       {{ event.title }}
     </BaseListingItemTitle>
 

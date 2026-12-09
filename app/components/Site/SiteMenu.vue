@@ -1,21 +1,40 @@
 <template>
   <nav class="site-menu">
-    <button class="site-menu__link" @click="isOpen = !isOpen">
+    <button class="site-menu__toggle" @click="isOpen = !isOpen">
       {{ isOpen ? 'Close' : 'Menu' }}
     </button>
-    <NuxtLink to="/" class="site-menu__link"
+    <NuxtLink
+      to="/"
+      class="site-menu__link"
+      :class="{ 't-heading': $route.path === '/' }"
       >Estate of Gordon Matta-Clark</NuxtLink
     >
-    <NuxtLink v-show="isOpen" to="/biography" class="site-menu__link"
+    <NuxtLink
+      v-show="isOpen"
+      to="/biography"
+      class="site-menu__link"
+      :class="{ 't-heading': $route.path === '/biography' }"
       >Biography</NuxtLink
     >
-    <NuxtLink v-show="isOpen" to="/works" class="site-menu__link"
+    <NuxtLink
+      v-show="isOpen"
+      to="/works"
+      class="site-menu__link"
+      :class="{ 't-heading': $route.path === '/works' }"
       >Works</NuxtLink
     >
-    <NuxtLink v-show="isOpen" to="/events" class="site-menu__link"
+    <NuxtLink
+      v-show="isOpen"
+      to="/events"
+      class="site-menu__link"
+      :class="{ 't-heading': $route.path === '/events' }"
       >Current & Upcoming</NuxtLink
     >
-    <NuxtLink v-show="isOpen" to="/about" class="site-menu__link"
+    <NuxtLink
+      v-show="isOpen"
+      to="/about"
+      class="site-menu__link"
+      :class="{ 't-heading': $route.path === '/about' }"
       >About the Estate</NuxtLink
     >
   </nav>
@@ -32,13 +51,19 @@ const isOpen = ref(false)
   gap: 2rem;
 }
 
-.site-menu__link {
+.site-menu__toggle {
   border: none;
   background: none;
   cursor: pointer;
   padding: 0;
   font: inherit;
-  &.router-link-exact-active {
+  color: var(--color-link);
+}
+
+.site-menu__link {
+  /* font: inherit; */
+  color: inherit;
+  &:hover {
     color: var(--color-link);
   }
 }

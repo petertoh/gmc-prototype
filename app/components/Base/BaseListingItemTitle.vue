@@ -1,6 +1,12 @@
 <template>
-  <h4>
-    <LinkRevealHref v-if="to" :href="to">
+  <h4
+    class="listing-item-title"
+    :class="{ 'listing-item-title--impossible': isImpossible }"
+  >
+    <NuxtLink v-if="isImpossible && to" :to="to">
+      <slot />
+    </NuxtLink>
+    <LinkRevealHref v-else-if="to" :href="String(to)">
       <slot />
     </LinkRevealHref>
     <template v-else>
@@ -13,15 +19,19 @@
 import type { RouteLocationRaw } from 'vue-router'
 const props = defineProps<{
   to?: RouteLocationRaw | null
+  isImpossible?: boolean | null
 }>()
 </script>
 
 <style scoped>
-h4 {
+.listing-item-title {
   margin: 0;
   a {
     text-decoration: underline;
     color: inherit;
   }
+}
+.listing-item-title--impossible {
+  background-color: var(--background-color-impossible);
 }
 </style>

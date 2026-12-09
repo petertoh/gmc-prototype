@@ -10,17 +10,10 @@
           ><BaseDate :date="project?.dates || undefined"
         /></span>
       </div>
-      <div v-if="project.workForm?.length" class="project__detail t-heading">
+      <div v-if="workForms?.length" class="project__detail t-heading">
         <span>Type: </span>
         <span class="project__detail-value">
-          <span
-            v-for="(form, index) in project.workForm"
-            :key="form._key || form._id"
-            >{{ form.name
-            }}<template v-if="index !== project.workForm.length - 1"
-              >,
-            </template></span
-          >
+          {{ workForms.join(', ') }}
         </span>
       </div>
     </div>
@@ -47,6 +40,16 @@
 const props = defineProps<{
   project: ProjectQueryResult | null
 }>()
+
+const workForms = computed(() => [
+  ...new Set(
+    props.project?.works
+      ?.map((work) => work.workForm)
+      .flat()
+      .map((form) => form?.name)
+      .filter(Boolean) || [],
+  ),
+])
 </script>
 
 <style scoped>

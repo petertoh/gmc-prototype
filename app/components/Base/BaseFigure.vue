@@ -114,7 +114,14 @@ const aspectRatio = computed(() => {
 }
 
 .figure__caption {
+  position: relative;
   opacity: 0.6;
-  margin-top: 0.5em;
+  margin-top: 0.25em;
+  padding-left: calc(var(--width-gutter) - var(--width-gutter-small));
+  &:before {
+    content: '•';
+    position: absolute;
+    left: calc(var(--width-gutter) / 2);
+  }
 }
 </style>

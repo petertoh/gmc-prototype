@@ -1,5 +1,5 @@
 <template>
-  <div v-if="category" class="category">
+  <div class="category">
     <template v-if="isSection">
       <ViewTitle>{{ category?.name }}</ViewTitle>
     </template>
@@ -9,15 +9,15 @@
     </template>
 
     <ViewBody>
-      <BaseBlocks :blocks="category.description" />
+      <BaseBlocks :blocks="category?.description" />
     </ViewBody>
 
     <ViewSection class="category__projects-section">
       <h2 class="visually-hidden">Projects</h2>
 
-      <div v-if="category.projects?.length" class="category__projects">
+      <div v-if="category?.projects?.length" class="category__projects">
         <CardProject
-          v-for="project in category.projects"
+          v-for="project in category?.projects"
           :key="project._id"
           :project="project"
         />
@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 const props = defineProps<{
-  category: CategoryQueryResult | null
+  category: CategoryQueryResult
   isSection?: boolean
 }>()
 </script>

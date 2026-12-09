@@ -14,11 +14,7 @@
 
     <ViewBody>
       <div class="project-card__media">
-        <BaseFigure
-          v-if="project.media?.[0]?.asset"
-          :image="project.media[0]"
-          hide-caption
-        >
+        <BaseFigure v-if="image" :image="image" hide-caption>
           <template #interaction>
             <NuxtLink :to="url" class="project-card__link">
               <span class="visually-hidden">{{ project.title }} details</span>
@@ -38,13 +34,21 @@
 
 <script setup lang="ts">
 const props = defineProps<{
-  project: NonNullable<NonNullable<ProjectQueryResult>['projects']>[number]
+  project: NonNullable<NonNullable<CategoryQueryResult>['projects']>[number]
 }>()
 
 const url = computed(
   () =>
     `/works/${useRoute().params.categorySlug || props.project?.category?.[0]?.slug || 'all'}/${props.project.slug}`,
 )
+
+const image = computed(() => {
+  if (props.project.media?.asset) {
+    return props.project.media
+  }
+  const workWithMedia = props.project.works?.find((w) => w.media?.asset)
+  return workWithMedia?.media
+})
 </script>
 
 <style scoped>
@@ -52,7 +56,7 @@ const url = computed(
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: );
+  gap: 0.6rem;
 }
 
 .project-card__title {

@@ -8,7 +8,7 @@
       <ViewSectionHeading>Programs</ViewSectionHeading>
       <ViewBody>
         <BaseListing>
-          <ViewEventsItem
+          <ViewRelatedEventsItem
             v-for="program in programs"
             :key="program._id"
             :event="program"
@@ -21,7 +21,7 @@
       <ViewSectionHeading>On View</ViewSectionHeading>
       <ViewBody>
         <BaseListing>
-          <ViewEventsItem
+          <ViewRelatedEventsItem
             v-for="exhibition in onViewExhibitions"
             :key="exhibition._id"
             :event="exhibition"
@@ -34,7 +34,7 @@
       <ViewSectionHeading>Upcoming</ViewSectionHeading>
       <ViewBody>
         <BaseListing>
-          <ViewEventsItem
+          <ViewRelatedEventsItem
             v-for="exhibition in upcomingExhibitions"
             :key="exhibition._id"
             :event="exhibition"
@@ -49,7 +49,7 @@
       <ViewSection>
         <ViewBody>
           <BaseListing>
-            <ViewPublicationsItem
+            <ViewRelatedPublicationsItem
               v-for="publication in publications"
               :key="publication._id"
               :publication="publication"
@@ -64,7 +64,7 @@
       <ViewSection v-if="pastExhibitions.length > 0">
         <ViewBody>
           <BaseListing>
-            <ViewEventsItem
+            <ViewRelatedEventsItem
               v-for="exhibition in pastExhibitions"
               :key="exhibition._id"
               :event="exhibition"
@@ -73,6 +73,19 @@
         </ViewBody>
       </ViewSection>
     </template>
+
+    <ViewSection v-if="works?.length">
+      <ViewSectionHeading>Works</ViewSectionHeading>
+      <ViewBody>
+        <BaseListing>
+          <ViewRelatedWorksItem
+            v-for="work in works"
+            :key="work._id"
+            :work="work"
+          />
+        </BaseListing>
+      </ViewBody>
+    </ViewSection>
   </div>
 </template>
 
@@ -82,6 +95,10 @@ const props = defineProps<{
   publications?: Extract<
     NonNullable<ProjectQueryResult>['related'][number],
     { _type: 'publication' }
+  >[]
+  works?: Extract<
+    NonNullable<ProjectQueryResult>['related'][number],
+    { _type: 'relatedProject' }
   >[]
   showPastExhibitions?: boolean
   isEventsPage?: boolean

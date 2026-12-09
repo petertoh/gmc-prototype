@@ -1,7 +1,7 @@
 <template>
   <ViewPage>
     <template #section-1>
-      <ViewRelated :events="events" is-events-page />
+      <ViewRelated v-if="events" :events="events" is-events-page />
     </template>
   </ViewPage>
 </template>

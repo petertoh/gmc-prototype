@@ -13,7 +13,7 @@
 
     <ViewBody v-if="$route.name === 'index' && page?.categories?.length">
       <ul class="map-view__categories">
-        <li v-for="category in page.categories" :key="category._key">
+        <li v-for="category in page.categories" :key="category._id">
           <NuxtLink
             :to="`/works/${category.slug}`"
             class="map-view__category-link"
@@ -30,7 +30,7 @@
 
 <script lang="ts" setup>
 defineProps<{
-  page: WorksPageQueryResult
+  page: WorksOverviewQueryResult
 }>()
 </script>
 

@@ -13,5 +13,5 @@ export const biographyIntroQuery = defineQuery(`
 *[_type == "biography"][0]{
   title,
   intro,
-  media[0..2]{${mediaFields}},
+  media[0...2]{${mediaFields}},
 }`)

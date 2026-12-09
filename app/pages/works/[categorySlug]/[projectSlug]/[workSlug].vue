@@ -2,10 +2,9 @@
   <ViewPage>
     <template #section-1>
       <ViewRelated
-        :events="work?.related?.filter((e) => e._type === 'event') || []"
-        :publications="
-          work?.related?.filter((e) => e._type === 'publication') || []
-        "
+        :events="relatedEvents"
+        :publications="relatedPublications"
+        :works="relatedWorks"
       />
     </template>
 
@@ -23,5 +22,19 @@ const { data: work } = await useSanityQuery<WorkPageQueryResult>(
   {
     slug: useRoute().params.workSlug,
   },
+)
+
+const allRelated = computed(() => [
+  ...(work.value?.project?.map((p) => p.related).flat() || []),
+  ...(work.value?.related || []),
+])
+const relatedEvents = computed(
+  () => allRelated.value.filter((e) => e._type === 'event') || [],
+)
+const relatedPublications = computed(
+  () => allRelated.value.filter((e) => e._type === 'publication') || [],
+)
+const relatedWorks = computed(
+  () => allRelated.value.filter((e) => e._type === 'relatedProject') || [],
 )
 </script>

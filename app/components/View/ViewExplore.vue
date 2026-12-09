@@ -28,9 +28,9 @@
 <script lang="ts" setup>
 import { defineQuery } from 'groq'
 import {
-  baseWorkFields,
+  workCardFields,
   workCategoryFields,
-  baseWorkFieldsWithCategory,
+  workCardFieldsWithCategory,
 } from '~/assets/groq/works'
 
 const props = defineProps<{
@@ -46,7 +46,7 @@ const worksFields = props.data?.paths
       case 'project':
         queryPart = `*[_type == "project" && _id == "${path.classification._id}"]{
             works[]->{
-              ${baseWorkFields},
+              ${workCardFields},
               "category": ^.category[0]->{
                 ${workCategoryFields}
               }
@@ -56,7 +56,7 @@ const worksFields = props.data?.paths
       case 'category':
         queryPart = `*[_type == "project" && references("${path.classification._id}")]{
             works[]->{
-              ${baseWorkFields},
+              ${workCardFields},
               "category": ^.category[0]->{
                 ${workCategoryFields}
               }
@@ -65,7 +65,7 @@ const worksFields = props.data?.paths
         break
       case 'workForm':
         queryPart = `*[_type == "work" && "${path.classification._id}" in workForm[]._ref]{
-            ${baseWorkFieldsWithCategory}
+            ${workCardFieldsWithCategory}
           }`
         break
       default:
