@@ -7,41 +7,24 @@
       to="/"
       class="site-menu__link"
       :class="{ 't-heading': $route.path === '/' }"
-      >Estate of Gordon Matta-Clark</NuxtLink
+      >{{ siteSettings?.title ?? 'Estate of Gordon Matta-Clark' }}</NuxtLink
     >
     <NuxtLink
+      v-for="item in siteSettings?.navigation"
+      :key="item._id"
       v-show="isOpen"
-      to="/biography"
+      :to="`/${item.slug}`"
       class="site-menu__link"
-      :class="{ 't-heading': $route.path === '/biography' }"
-      >Biography</NuxtLink
-    >
-    <NuxtLink
-      v-show="isOpen"
-      to="/works"
-      class="site-menu__link"
-      :class="{ 't-heading': $route.path === '/works' }"
-      >Works</NuxtLink
-    >
-    <NuxtLink
-      v-show="isOpen"
-      to="/events"
-      class="site-menu__link"
-      :class="{ 't-heading': $route.path === '/events' }"
-      >Current & Upcoming</NuxtLink
-    >
-    <NuxtLink
-      v-show="isOpen"
-      to="/about"
-      class="site-menu__link"
-      :class="{ 't-heading': $route.path === '/about' }"
-      >About the Estate</NuxtLink
+      :class="{ 't-heading': $route.path === `/${item.slug}` }"
+      >{{ item.title }}</NuxtLink
     >
   </nav>
 </template>
 
 <script lang="ts" setup>
 const isOpen = ref(false)
+
+const siteSettings = inject<SiteSettingsQueryResult>('siteSettings')
 </script>
 
 <style scoped>

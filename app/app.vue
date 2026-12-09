@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { projectsNetworkQuery } from '~/assets/groq/projectsNetworkQuery'
 import { worksOverviewQuery } from '~/assets/groq/works'
+import { siteSettingsQuery } from '~/assets/groq/siteSettings'
 
 const { data, error } = await useSanityQuery<{
+  siteSettings: SiteSettingsQueryResult
   projectsNetwork: ProjectsNetworkQueryResult
   categoriesOverview: WorksOverviewQueryResult
 }>(`{
+  "siteSettings": ${siteSettingsQuery},
   "projectsNetwork": ${projectsNetworkQuery},
   "categoriesOverview": ${worksOverviewQuery}
 }`)
@@ -27,6 +30,7 @@ if (
 }
 
 // Make the projects network data available to all child components
+provide('siteSettings', data.value?.siteSettings)
 provide('projectsNetwork', data.value?.projectsNetwork)
 </script>
 

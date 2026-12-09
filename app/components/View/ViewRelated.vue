@@ -1,8 +1,8 @@
 <template>
   <div>
-    <ViewTitle :component="isEventsPage ? 'h1' : 'h2'"
-      >Current & Upcoming</ViewTitle
-    >
+    <ViewTitle :component="isEventsPage ? 'h1' : 'h2'">{{
+      isEventsPage && pageTitle ? pageTitle : 'Current & Upcoming'
+    }}</ViewTitle>
 
     <ViewSection v-if="programs.length > 0">
       <ViewSectionHeading>Programs</ViewSectionHeading>
@@ -102,6 +102,7 @@ const props = defineProps<{
   >[]
   showPastExhibitions?: boolean
   isEventsPage?: boolean
+  pageTitle?: string
 }>()
 
 const eventsSorted = computed(() =>

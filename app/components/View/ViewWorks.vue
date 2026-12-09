@@ -1,6 +1,6 @@
 <template>
   <div v-if="page" class="works">
-    <ViewTitle component="h1">Works</ViewTitle>
+    <ViewTitle component="h1">{{ page?.title || 'Works' }}</ViewTitle>
 
     <ViewBody v-if="page.description">
       <BaseBlocks :blocks="page.description" />

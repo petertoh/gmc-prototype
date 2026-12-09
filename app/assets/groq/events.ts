@@ -23,6 +23,8 @@ export const eventsQuery = defineQuery(
   `*[_type == "event" && defined(dates) && (dates.startTime >= now() || dates.endTime >= now())]{${eventItemFields}}`,
 )
 
+export const eventsPageQuery = defineQuery(`*[_type == "eventsPage"][0]{title}`)
+
 export const eventQuery =
   defineQuery(`*[_type == "event" && slug.current == $slug][0]{
     ${baseEventItemFields},
