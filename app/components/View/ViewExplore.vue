@@ -31,7 +31,7 @@ import {
   workCardFields,
   workCategoryFields,
   workCardFieldsWithCategory,
-} from '~/assets/groq/works'
+} from '~/assets/groq/work'
 
 const props = defineProps<{
   data: ExploreQueryResult

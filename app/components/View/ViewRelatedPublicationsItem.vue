@@ -3,7 +3,7 @@
     <BaseListingItemTitle
       :to="
         publication.isImpossibleProject
-          ? `/impossible/${publication.slug}`
+          ? `/related/publications/${publication.slug}`
           : publication.link
       "
       :is-impossible="publication.isImpossibleProject"

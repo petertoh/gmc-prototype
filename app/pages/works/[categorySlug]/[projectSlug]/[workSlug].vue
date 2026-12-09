@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import { workPageQuery } from '~/assets/groq/works'
+import { workPageQuery } from '~/assets/groq/work'
 
 const { data: work } = await useSanityQuery<WorkPageQueryResult>(
   workPageQuery,

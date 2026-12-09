@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import { projectQuery } from '~/assets/groq/works'
+import { projectQuery } from '~/assets/groq/project'
 
 const { data: project } = await useSanityQuery<ProjectQueryResult>(
   projectQuery,

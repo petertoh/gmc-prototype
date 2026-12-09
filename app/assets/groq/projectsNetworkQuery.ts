@@ -1,9 +1,7 @@
 import { defineQuery } from 'groq'
-import {
-  projectNodeFields,
-  workNodeFields,
-  relatedProjectNodeFields,
-} from './works'
+import { projectNodeFields } from './project'
+import { workNodeFields } from './work'
+import { relatedProjectNodeFields } from './relatedItemFields'
 import { categoryNodeFields } from './categories'
 import { eventNodeFields } from './events'
 import { publicationNodeFields } from './publications'

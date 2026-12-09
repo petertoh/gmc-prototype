@@ -4,7 +4,9 @@
     :is-impossible="event.isImpossibleProject"
   >
     <BaseListingItemTitle
-      :to="event.isImpossibleProject ? `/impossible/${event.slug}` : event.link"
+      :to="
+        event.isImpossibleProject ? `/related/events/${event.slug}` : event.link
+      "
       :is-impossible="event.isImpossibleProject"
     >
       {{ event.title }}

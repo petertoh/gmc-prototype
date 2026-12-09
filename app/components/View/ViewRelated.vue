@@ -59,7 +59,7 @@
       </ViewSection>
     </template>
 
-    <template v-if="showPastExhibitions">
+    <template v-if="showPastExhibitions && pastExhibitions.length > 0">
       <ViewTitle>Past Exhibitions</ViewTitle>
       <ViewSection v-if="pastExhibitions.length > 0">
         <ViewBody>
