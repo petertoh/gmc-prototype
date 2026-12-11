@@ -21,10 +21,13 @@ watchEffect(() => (isExplore.value = useRoute().query?.explore === 'true'))
 /**
  * Home page mode
  */
-const { data: related } =
-  await useSanityQuery<RelatedToHomeQueryResult>(relatedToHomeQuery)
-const { data: biography } =
-  await useSanityQuery<BiographyIntroQueryResult>(biographyIntroQuery)
+const { data: homeData } = await useSanityQuery<{
+  related: RelatedToHomeQueryResult
+  biography: BiographyIntroQueryResult
+}>(`{
+  "related": ${relatedToHomeQuery},
+  "biography": ${biographyIntroQuery}
+}`)
 </script>
 
 <template>
@@ -35,14 +38,17 @@ const { data: biography } =
 
     <template #section-1>
       <ViewRelated
-        v-if="related"
-        :events="related.events"
-        :publications="related.publications"
+        v-if="homeData?.related"
+        :events="homeData.related.events"
+        :publications="homeData.related.publications"
       />
     </template>
 
     <template #section-2>
-      <ViewBiographyIntro :biography="biography" />
+      <ViewBiographyIntro
+        v-if="homeData?.biography"
+        :biography="homeData?.biography"
+      />
     </template>
   </ViewPage>
 </template>
