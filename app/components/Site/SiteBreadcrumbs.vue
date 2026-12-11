@@ -33,7 +33,18 @@ watch(
     const newRouteObj = useRoute()
     if (!newRouteObj.name) return
     const { link, label } = getBreadcrumbLinkAndLabel(newRouteObj)
-    if (!label) return
+
+    // Avoid adding 'Explore' breadcrumb if it's already the first one.
+    // Server and client duplicate this call so this would actually add it twice,
+    // making 3 including the hardcoded instance.
+    if (
+      !label ||
+      label === breadcrumbs.value?.[0]?.label ||
+      (label?.toLowerCase() === 'explore' &&
+        (breadcrumbs.value || []).length === 0)
+    )
+      return
+
     // Update breadcrumbs based on the new query
     addBreadcrumb({
       link,
