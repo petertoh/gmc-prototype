@@ -1,19 +1,23 @@
 <template>
   <article class="work-card" :class="{ inline: inline }">
-    <BaseFigure v-if="!inline && work.media?.length" :image="work.media?.[0]" />
+    <!-- <BaseFigure v-if="!inline && work.media?.length" :image="work.media?.[0]" /> -->
     <h3 :class="{ 'node-selected': $route.query[work._type] === work.slug }">
       <BaseNode
         :link="{
-          to: `?${work._type === 'relatedProject' ? 'related' : work._type}=${work.slug}`,
+          to: `?${['publication', 'event'].includes(work._type) ? 'related' : work._type}=${work.slug}`,
         }"
         :node-type="work._type"
         >{{ work.title }}</BaseNode
       >
     </h3>
 
-    <BaseDate v-if="work.dates" :date="work.dates" :link-to-year="true" />
+    <BaseDate
+      v-if="['event', 'work'].includes(work._type) && work.dates"
+      :date="work.dates"
+      :link-to-year="true"
+    />
 
-    <template v-if="work.workForm?.length">
+    <!-- <template v-if="work.workForm?.length">
       <BaseNode
         v-for="form in work.workForm"
         :key="form._id"
@@ -21,9 +25,9 @@
         :node-type="form._type"
         >{{ form.name }}</BaseNode
       >
-    </template>
+    </template> -->
 
-    <div v-if="work.artist?.length" class="work-card__artist">
+    <!-- <div v-if="work.artist?.length" class="work-card__artist">
       <BaseNode
         v-for="artist in work.artist"
         :key="artist._id"
@@ -31,7 +35,7 @@
         node-type="artist"
         >{{ artist.name }}</BaseNode
       >
-    </div>
+    </div> -->
 
     <div v-if="work._type === 'event'">
       <BaseNode
@@ -41,7 +45,7 @@
       >
     </div>
 
-    <template v-if="work.medium?.length">
+    <!-- <template v-if="work.medium?.length">
       <BaseNode
         v-for="form in work.medium"
         :key="form._id"
@@ -49,17 +53,21 @@
         :node-type="form._type"
         >{{ form.name }}</BaseNode
       >
-    </template>
+    </template> -->
 
-    <div v-if="!inline && work.description" class="work-card__description">
+    <!-- <div v-if="!inline && work.description" class="work-card__description">
       <SanityContent :value="work.description" />
-    </div>
+    </div> -->
   </article>
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{
-  work: any
+  work:
+    | ProjectsNetworkQueryResult['works'][number]
+    | ProjectsNetworkQueryResult['projects'][number]
+    | ProjectsNetworkQueryResult['events'][number]
+    | ProjectsNetworkQueryResult['publications'][number]
   inline?: boolean
 }>()
 </script>

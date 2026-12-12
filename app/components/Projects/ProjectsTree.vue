@@ -4,9 +4,26 @@ const tree = computed(() => {
   return data?.categories?.map((category) => {
     return {
       ...category,
-      projects: data?.projects?.filter((project) =>
-        project.category?.some((cat) => cat.slug === category.slug),
-      ),
+      projects: data?.projects
+        ?.filter((project) =>
+          project.category?.some((cat) => cat._ref === category._id),
+        )
+        .map((project) => {
+          return {
+            ...project,
+            works: project.works?.map((workRef) => {
+              return {
+                ...data?.works?.find((work) => work._id === workRef._ref),
+                related: [...data.publications, ...data.events].filter((item) =>
+                  item.relatedWorks?.some((work) => work._ref === workRef._ref),
+                ),
+              }
+            }),
+            related: [...data.publications, ...data.events].filter((item) =>
+              item.relatedProjects?.some((proj) => proj._ref === project._id),
+            ),
+          }
+        }),
     }
   })
 })

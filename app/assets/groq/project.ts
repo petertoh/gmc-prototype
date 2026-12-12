@@ -11,7 +11,8 @@ export const projectNodeFields = `
   title,
   "slug": slug.current,
   dates{${datesFields}},
-  category
+  category,
+  works[]{_ref}
 `
 
 export const projectCardFields = `
