@@ -12,7 +12,7 @@
         </template>
       </ClientOnly>
       <NuxtLink
-        :to="{ path: '/', query: { explore: 'true' } }"
+        :to="{ path: '/', query: { explorePath: '0' } }"
         class="site-breadcrumbs__breadcrumb t-breadcrumb"
         >Explore</NuxtLink
       >
@@ -34,13 +34,11 @@ watch(
     if (!newRouteObj.name) return
     const { link, label } = getBreadcrumbLinkAndLabel(newRouteObj)
 
-    // Avoid adding 'Explore' breadcrumb if it's already the first one.
-    // Server and client duplicate this call so this would actually add it twice,
-    // making 3 including the hardcoded instance.
+    // Avoid adding 'Explore' breadcrumb when it would be the first one,
+    // since there is already a hardcoded instance.
     if (
       !label ||
-      label === breadcrumbs.value?.[0]?.label ||
-      (label?.toLowerCase() === 'explore' &&
+      (label.toLowerCase() === 'explore' &&
         (breadcrumbs.value || []).length === 0)
     )
       return
@@ -72,10 +70,10 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     label = 'About the Estate'
     link = { path: '/about' }
   } else if (newName === 'index') {
-    if (newQuery?.explore === 'true') {
+    if (newQuery?.explorePath === '0') {
       label = 'Explore'
-      link = { path: '/', query: { explore: 'true' } }
-    } else {
+      link = { path: '/', query: { explorePath: newQuery.explorePath } }
+    } else if (!newQuery?.explorePath) {
       label = 'Home'
       link = { path: '/' }
     }

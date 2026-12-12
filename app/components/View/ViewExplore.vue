@@ -2,132 +2,100 @@
   <div class="explore-view">
     <ClientOnly>
       <div
-        v-for="slide in slides"
-        :key="slide._key || slide._id"
+        v-for="(slide, index) in slides"
+        :key="slide._id"
         class="explore-view__slide"
         v-show="currentSlide === slides.indexOf(slide)"
       >
         <div class="explore-view__slide-content">
-          <div v-if="slide._type === 'text'">
+          <div v-if="slide._type === 'explorePath'">
             <BaseBlocks :blocks="slide.text" />
           </div>
-          <div v-else>Media from {{ slide.title }} ({{ slide.slug }})</div>
+          <div v-else-if="slide._type === 'work'">
+            Media from {{ slide.title }} ({{ slide.slug }})
+          </div>
         </div>
-        <button
-          type="button"
-          @click="changeSlides"
+        <NuxtLink
+          :to="index < slides.length - 1 ? slides[index + 1]?.slideLink : '/'"
           class="explore-view__slide-button"
         >
           <span class="visually-hidden">Next</span>
-        </button>
+        </NuxtLink>
       </div>
     </ClientOnly>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { defineQuery } from 'groq'
-import {
-  workCardFields,
-  workCategoryFields,
-  workCardFieldsWithCategory,
-} from '~/assets/groq/work'
-
 const props = defineProps<{
-  data: ExploreQueryResult
+  data: ExploreData
 }>()
 
-// construct a query for explore works based on the paths and their classifications
-const worksFields = props.data?.paths
-  ?.map((path) => {
-    const key = path._id
-    let queryPart = ''
-    switch (path.classification?._type) {
-      case 'project':
-        queryPart = `*[_type == "project" && _id == "${path.classification._id}"]{
-            works[]->{
-              ${workCardFields},
-              "category": ^.category[0]->{
-                ${workCategoryFields}
-              }
-            }
-          }.works`
-        break
-      case 'category':
-        queryPart = `*[_type == "project" && references("${path.classification._id}")]{
-            works[]->{
-              ${workCardFields},
-              "category": ^.category[0]->{
-                ${workCategoryFields}
-              }
-            }
-          }.works`
-        break
-      case 'workForm':
-        queryPart = `*[_type == "work" && "${path.classification._id}" in workForm[]._ref]{
-            ${workCardFieldsWithCategory}
-          }`
-        break
-      default:
-        queryPart = `[]`
-        break
-    }
-    return `"${key}": ${queryPart}`
-  })
-  .join(',')
-const worksQuery = defineQuery(`{${worksFields}}`)
-
-// store explore works data once it's available
-const exploreWorks = ref<Record<string, any>>({})
-
-// lazily query explore works data based on the constructed query
-const { data: worksData, status: worksDataStatus } =
-  useLazySanityQuery<Record<string, any[]>>(worksQuery)
-
-// update explore works data when the lazy query returns results
-// this flattens arrays and removes duplicate works based on their IDs
-// paths are iterated in their defined order because the query result's key order is not guaranteed
-watchEffect(() => {
-  if (worksDataStatus.value === 'success' && worksData.value) {
-    const works: Record<string, any[]> = {}
-    const seenWorkIds = new Set<string>()
-    for (const path of props.data?.paths || []) {
-      const key = path._id
-      works[key] = (worksData.value[key] || []).flat().filter((w) => {
-        if (seenWorkIds.has(w._id)) return false
-        seenWorkIds.add(w._id)
-        return true
-      })
-    }
-    exploreWorks.value = works
-  }
-})
 // create a simple array of sequential slides to click through in the explore view
-const slides = computed(() => {
+const slidesData = computed(() => {
   const slides = []
-  for (const key in exploreWorks.value) {
+  for (const path of props.data?.paths || []) {
     // start each section with a text slide
-    const textSlide = reactive({
-      _type: 'text',
-      _key: key,
-      text: props.data?.paths?.find((p) => p._id === key)?.text || '',
-    })
+    const textSlide = {
+      _id: path._id,
+      _type: path._type,
+      slug: path.slug,
+      slideLink: path.slideLink,
+      text: path.text,
+    }
     slides.push(textSlide)
-    const works = exploreWorks.value[key]
-    slides.push(...works)
+    slides.push(
+      ...(path.works || []).map((work) => ({
+        _id: work._id,
+        _type: work._type,
+        slug: work.slug,
+        slideLink: work.slideLink,
+        title: work.title,
+        media: work.media,
+        dates: work.dates,
+        category: work.category,
+      })),
+    )
   }
   return slides
 })
 
-// carousel functionality for navigating through slides
+const slides = ref(slidesData.value)
 const currentSlide = ref(0)
-function changeSlides() {
-  if (currentSlide.value < slides.value.length - 1) {
-    currentSlide.value++
-  } else {
-    currentSlide.value = 0
-  }
-}
+
+watch(
+  () => useRoute().query,
+  async (newQuery) => {
+    const { explorePath, type, slug } = newQuery
+    if (!explorePath) {
+      await navigateTo('/')
+    }
+    if (explorePath === '0') {
+      currentSlide.value = 0
+    } else if (explorePath && slug) {
+      currentSlide.value = slides.value.findIndex(
+        (slide) => slide._type === type && slide.slug === slug,
+      )
+
+      /**
+       * todo: If a visitor is using a saved breadcrumb,
+       * and the CMS has updated the explore paths,
+       * we may need to fetch data directly to create the appropriate slide.
+       * Each explore path has its own _id, so we may need to fetch it separately if it's not found in the current slides.
+       * For now, just navigate to the homepage.
+       */
+      if (currentSlide.value === -1) {
+        await navigateTo('/')
+        // if (type === 'work') {
+        //   // fetch work and create a slide for it
+        // } else if (type === 'explorePath') {
+        //   // fetch explorePath and create slides for it
+        // }
+      }
+    }
+  },
+  { immediate: true },
+)
 
 // when a slide changes, update the global breadcrumbs
 const { addBreadcrumb } = useBreadcrumbs()

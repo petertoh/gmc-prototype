@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-const isExplore = computed(() => useRoute().query?.explore === 'true')
+const isExplore = computed(() => useRoute().query?.explorePath)
 </script>
 
 <style scoped>
