@@ -29,56 +29,7 @@
 
           <ViewBody>
             <div class="works__category-media">
-              <template
-                v-if="category.projectPreviews?.filter((p) => p.media)?.length"
-              >
-                <BaseFigure
-                  v-for="projectPreview in category.projectPreviews?.filter(
-                    (p) => !!p.media,
-                  )"
-                  :key="projectPreview._id"
-                  :image="projectPreview.media"
-                >
-                  <template #interaction>
-                    <NuxtLink
-                      :to="`/works/${category.slug}/${projectPreview.slug}`"
-                      class="works__category-image-link"
-                    >
-                      <span class="visually-hidden"
-                        >{{ projectPreview.title }} details</span
-                      >
-                    </NuxtLink>
-                  </template>
-
-                  <template
-                    v-if="!projectPreview.media?.caption"
-                    #customCaption
-                  >
-                    <NuxtLink
-                      :to="`/works/${category.slug}/${projectPreview.slug}`"
-                      class="works__category-image-title t-caption"
-                    >
-                      <span
-                        class="works__category-image-title-tag"
-                        aria-hidden="true"
-                        >Work:
-                      </span>
-                      <span>{{ projectPreview.title }}</span>
-                      <span v-if="projectPreview?.dates">, </span>
-                      <BaseDate :date="projectPreview?.dates || undefined" />
-                    </NuxtLink>
-                  </template>
-                </BaseFigure>
-              </template>
-
-              <BaseFigure
-                v-if="
-                  (category.projectPreviews?.filter((p) => p.media)?.length ||
-                    0) < 2 && category.image?.asset
-                "
-                :image="category.image"
-                hide-caption
-              >
+              <BaseFigure v-if="category.image?.asset" :image="category.image">
                 <template #interaction>
                   <NuxtLink
                     :to="`/works/${category.slug}`"
@@ -91,12 +42,7 @@
                 </template>
               </BaseFigure>
 
-              <BasePlaceholder
-                v-if="
-                  (category.projectPreviews?.filter((p) => p.media)?.length ||
-                    0) < 2 && !category.image?.asset
-                "
-              >
+              <BasePlaceholder v-else>
                 [No media available]
                 <NuxtLink
                   :to="`/works/${category.slug}`"

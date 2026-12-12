@@ -33,19 +33,6 @@ export const categoryProjectsFields = `[
   ...*[${unorderedCategoryProjectsFilter}]{${projectCardFields}}
 ]`
 
-const categoryProjectPreviewFields = `
-  _id,
-  title,
-  "slug": slug.current,
-  media[0]{${mediaFields}},
-  dates{${datesFields}}
-`
-
-export const categoryProjectPreviews = `[
-  ...coalesce(projects[]->{${categoryProjectPreviewFields}}, []),
-  ...*[${unorderedCategoryProjectsFilter}]{${categoryProjectPreviewFields}}
-][0...2]`
-
 export const categoryQuery = defineQuery(
   `*[_type == "category" && slug.current == $slug][0]{
     ${categoryFields},

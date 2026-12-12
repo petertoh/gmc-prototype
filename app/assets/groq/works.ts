@@ -1,6 +1,5 @@
 import { defineQuery } from 'groq'
 import { mediaFields } from './media'
-import { categoryProjectPreviews } from './categories'
 
 export const worksOverviewQuery = defineQuery(`
   *[_type == "worksPage"][0]{
@@ -25,8 +24,7 @@ export const worksPageQuery = defineQuery(`
       name,
       "slug": slug.current,
       description,
-      image{${mediaFields}},
-      "projectPreviews": ${categoryProjectPreviews}
+      image{${mediaFields}}
     }
   }
 `)
