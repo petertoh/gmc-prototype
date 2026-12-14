@@ -98,7 +98,7 @@ const props = defineProps<{
   >[]
   works?: Extract<
     NonNullable<ProjectQueryResult>['related'][number],
-    { _type: 'relatedProject' }
+    { _type: 'thirdPartyWork' }
   >[]
   showPastExhibitions?: boolean
   isEventsPage?: boolean

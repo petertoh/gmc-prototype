@@ -284,7 +284,7 @@ async function filterActiveItems(newQuery: {
   } else if (typeof newQuery.work === 'string') {
     filterByWork(newQuery.work)
   } else if (typeof newQuery.related === 'string') {
-    filterByRelated(newQuery.related, 'relatedProject')
+    filterByRelated(newQuery.related, 'thirdPartyWork')
   } else if (typeof newQuery.event === 'string') {
     filterByRelated(newQuery.event, 'event')
   } else if (typeof newQuery.year === 'string') {
@@ -313,7 +313,7 @@ function filterByCategory(categorySlug: string) {
   // const worksToActivate =
   //   projectsToActivate.flatMap((p) => p.works).filter((work) => !!work) || []
 
-  // const relatedWorksToActivate =
+  // const thirdPartyWorksToActivate =
   //   projectsToActivate.flatMap((project) => {
   //     return [
   //       ...(project?.related || []),
@@ -327,7 +327,7 @@ function filterByCategory(categorySlug: string) {
         (project) => getWorkYears(project.dates) || [],
       ),
       // ...worksToActivate.flatMap((work) => getWorkYears(work.dates) || []),
-      // ...relatedWorksToActivate.flatMap(
+      // ...thirdPartyWorksToActivate.flatMap(
       //   (work) => getWorkYears(work.dates) || [],
       // ),
     ]),
@@ -338,7 +338,7 @@ function filterByCategory(categorySlug: string) {
       [
         ...(projectsToActivate.flatMap((p) => p.workForm || []).flat() || []),
         // ...worksToActivate.flatMap((work) => work.workForm || []),
-        // ...relatedWorksToActivate.flatMap((work) => work.workForm || []),
+        // ...thirdPartyWorksToActivate.flatMap((work) => work.workForm || []),
       ].map((form) => form.slug),
     ),
   )
@@ -361,9 +361,9 @@ function filterByProject(projectSlug: string) {
   // first go down the tree
   const worksToActivate = projectToActivate.works || []
 
-  const relatedWorksToActivate = [
+  const thirdPartyWorksToActivate = [
     ...(projectToActivate.related?.filter(
-      (w) => w._type === 'relatedProject',
+      (w) => w._type === 'thirdPartyWork',
     ) || []),
     // ...worksToActivate?.flatMap((work) => work.related || []),
   ]
@@ -376,7 +376,7 @@ function filterByProject(projectSlug: string) {
       ...(getWorkYears(projectToActivate.dates) || []),
       ...(worksToActivate?.flatMap((work) => getWorkYears(work.dates) || []) ||
         []),
-      ...(relatedWorksToActivate?.flatMap(
+      ...(thirdPartyWorksToActivate?.flatMap(
         (work) => getWorkYears(work.dates) || [],
       ) || []),
       ...(eventsToActivate?.flatMap(
@@ -391,14 +391,15 @@ function filterByProject(projectSlug: string) {
       ...(worksToActivate?.flatMap(
         (work) => work.workForm?.map((form) => form.slug) || [],
       ) || []),
-      ...(relatedWorksToActivate?.flatMap(
+      ...(thirdPartyWorksToActivate?.flatMap(
         (work) => work.workForm?.map((form) => form.slug) || [],
       ) || []),
     ]),
   )
   activeWorks.value = worksToActivate.map((work) => work.slug) || []
   activeRelatedWorks.value =
-    Array.from(new Set(relatedWorksToActivate.map((work) => work.slug))) || []
+    Array.from(new Set(thirdPartyWorksToActivate.map((work) => work.slug))) ||
+    []
   activeEvents.value =
     Array.from(new Set(eventsToActivate.map((work) => work.slug))) || []
   activeYears.value = yearsToActivate
@@ -416,15 +417,15 @@ function filterByWork(workSlug: string) {
   activeWorks.value = [workSlug]
 
   // first go down the tree
-  const relatedWorksToActivate =
-    work.related?.filter((w) => !!w?.slug && w._type === 'relatedProject') || []
+  const thirdPartyWorksToActivate =
+    work.related?.filter((w) => !!w?.slug && w._type === 'thirdPartyWork') || []
   const relatedEventsToActivate =
     work.related?.filter((w) => !!w?.slug && w._type === 'event') || []
 
   const yearsToActivate = Array.from(
     new Set([
       ...(getWorkYears(work.dates) || []),
-      // ...(relatedWorksToActivate?.flatMap((w) =>
+      // ...(thirdPartyWorksToActivate?.flatMap((w) =>
       //   w?.dates ? getWorkYears(w.dates) : [],
       // ) || []),
     ]),
@@ -433,13 +434,13 @@ function filterByWork(workSlug: string) {
   const workFormsToActivate = Array.from(
     new Set([
       ...(work.workForm?.map((form) => form.slug) || []),
-      // ...(relatedWorksToActivate?.flatMap(
+      // ...(thirdPartyWorksToActivate?.flatMap(
       //   (w) => w.workForm?.map((form) => form.slug) || [],
       // ) || []),
     ]),
   )
 
-  activeRelatedWorks.value = relatedWorksToActivate.map((w) => w?.slug) || []
+  activeRelatedWorks.value = thirdPartyWorksToActivate.map((w) => w?.slug) || []
   activeEvents.value = relatedEventsToActivate.map((w) => w?.slug) || []
   activeYears.value = yearsToActivate
   activeWorkForms.value = workFormsToActivate
@@ -457,7 +458,7 @@ function filterByWork(workSlug: string) {
 
 function filterByRelated(
   relatedSlug: string,
-  type: 'relatedProject' | 'event' = 'relatedProject',
+  type: 'thirdPartyWork' | 'event' = 'thirdPartyWork',
 ) {
   const relatedWork = relatedWorks?.value?.find(
     (w) => w.slug === relatedSlug && w._type === type,
@@ -503,10 +504,10 @@ function filterByYear(year: string) {
   activeYears.value = [yearToActivate]
 
   // go up the tree
-  const relatedWorksToActivate =
+  const thirdPartyWorksToActivate =
     relatedWorks?.value?.filter(
       (w) =>
-        w._type === 'relatedProject' &&
+        w._type === 'thirdPartyWork' &&
         getWorkYears(w.dates)?.includes(yearToActivate),
     ) || []
   const relatedEventsToActivate =
@@ -521,7 +522,7 @@ function filterByYear(year: string) {
         w.related?.some(
           (rw) =>
             rw?.slug &&
-            (relatedWorksToActivate.some((rwa) => rwa.slug === rw.slug) ||
+            (thirdPartyWorksToActivate.some((rwa) => rwa.slug === rw.slug) ||
               relatedEventsToActivate.some((rwa) => rwa.slug === rw.slug)),
         ),
     ) || []
@@ -535,7 +536,7 @@ function filterByYear(year: string) {
         p.related?.some(
           (rw) =>
             rw?.slug &&
-            (relatedWorksToActivate.some((rwa) => rwa.slug === rw.slug) ||
+            (thirdPartyWorksToActivate.some((rwa) => rwa.slug === rw.slug) ||
               relatedEventsToActivate.some((rwa) => rwa.slug === rw.slug)),
         ),
     ) || []
@@ -546,13 +547,13 @@ function filterByYear(year: string) {
       ),
     ) || []
 
-  activeRelatedWorks.value = relatedWorksToActivate?.map((w) => w.slug) || []
+  activeRelatedWorks.value = thirdPartyWorksToActivate?.map((w) => w.slug) || []
   activeEvents.value = relatedEventsToActivate?.map((w) => w.slug) || []
   activeWorks.value = worksToActivate?.map((w) => w.slug) || []
   activeProjects.value = projectsToActivate?.map((p) => p.slug) || []
   activeCategories.value = categoriesToActivate?.map((c) => c.slug) || []
   activeWorkForms.value = [
-    ...(relatedWorksToActivate?.flatMap(
+    ...(thirdPartyWorksToActivate?.flatMap(
       (w) => w.workForm?.map((form) => form.slug) || [],
     ) || []),
     ...(relatedEventsToActivate?.flatMap(
@@ -572,7 +573,7 @@ function filterByWorkForm(workForm: string) {
   if (!workFormToActivate) return
   activeWorkForms.value = [workFormToActivate.slug]
 
-  const relatedWorksToActivate =
+  const thirdPartyWorksToActivate =
     relatedWorks?.value?.filter((w) =>
       w.workForm?.some((form) => form.slug === workForm),
     ) || []
@@ -581,7 +582,7 @@ function filterByWorkForm(workForm: string) {
       (w) =>
         w.workForm?.some((form) => form.slug === workForm) ||
         w.related?.some((rw) =>
-          relatedWorksToActivate.some((rwa) => rwa.slug === rw.slug),
+          thirdPartyWorksToActivate.some((rwa) => rwa.slug === rw.slug),
         ),
     ) || []
   const projectsToActivate =
@@ -592,13 +593,13 @@ function filterByWorkForm(workForm: string) {
           worksToActivate?.some((wa) => wa.slug === w.slug),
         ) ||
         p.related?.some((rw) =>
-          relatedWorksToActivate.some((rwa) => rwa.slug === rw.slug),
+          thirdPartyWorksToActivate.some((rwa) => rwa.slug === rw.slug),
         ),
     ) || []
 
   const yearsToActivate = Array.from(
     new Set([
-      ...(relatedWorksToActivate?.flatMap((w) =>
+      ...(thirdPartyWorksToActivate?.flatMap((w) =>
         w?.dates ? getWorkYears(w.dates) : [],
       ) || []),
       ...(worksToActivate?.flatMap((w) =>
@@ -618,7 +619,7 @@ function filterByWorkForm(workForm: string) {
         ),
       )
       ?.map((c) => c.slug) || []
-  activeRelatedWorks.value = relatedWorksToActivate?.map((w) => w.slug) || []
+  activeRelatedWorks.value = thirdPartyWorksToActivate?.map((w) => w.slug) || []
   activeEvents.value = []
   activeWorks.value = worksToActivate?.map((w) => w.slug) || []
   activeProjects.value = projectsToActivate?.map((p) => p.slug) || []
@@ -712,7 +713,7 @@ async function initConstellation() {
             (['work'].includes(nData._type) &&
               nData._type === 'work' &&
               nodeData.works?.some((work) => work._id === nData._id)) ||
-            (nData._type === 'relatedProject' &&
+            (nData._type === 'thirdPartyWork' &&
               nodeData.related?.some((related) => related._id === nData._id)) ||
             (nData._type === 'event' &&
               nodeData.related?.some((event) => event._id === nData._id)) ||
@@ -733,7 +734,7 @@ async function initConstellation() {
           return (
             (nData._type === 'workForm' &&
               nodeData.workForm?.some((form) => form._id === nData._id)) ||
-            (nData._type === 'relatedProject' &&
+            (nData._type === 'thirdPartyWork' &&
               nodeData.related?.some((related) => related._id === nData._id)) ||
             (nData._type === 'event' &&
               nodeData.related?.some((event) => event._id === nData._id)) ||
@@ -746,7 +747,7 @@ async function initConstellation() {
         targetNodes.forEach((node) => {
           addRelationship(nodeData, x, y, node)
         })
-      } else if (['relatedProject', 'event'].includes(nodeData._type)) {
+      } else if (['thirdPartyWork', 'event'].includes(nodeData._type)) {
         const targetNodes = nodes.filter((n) => {
           const nData = JSON.parse(n.getAttribute('data-node') || '{}')
           return (
@@ -812,8 +813,8 @@ function updateActiveRelationships() {
       if (!isFromProject) return false
       const projectToWork =
         rel.to._type === 'work' && activeWorks.value.includes(rel.to.slug)
-      const projectToRelatedProject =
-        rel.to._type === 'relatedProject' &&
+      const projectToThirdPartyWork =
+        rel.to._type === 'thirdPartyWork' &&
         activeRelatedWorks.value.includes(rel.to.slug)
       const projectToEvent =
         rel.to._type === 'event' && activeEvents.value.includes(rel.to.slug)
@@ -825,7 +826,7 @@ function updateActiveRelationships() {
         activeYears.value.includes(parseInt(rel.to.slug))
       return (
         projectToWork ||
-        projectToRelatedProject ||
+        projectToThirdPartyWork ||
         projectToEvent ||
         projectToWorkForm ||
         projectToYear
@@ -840,8 +841,8 @@ function updateActiveRelationships() {
       // move down the tree
       const isFromWork = rel.from._type === 'work' && rel.from.slug === slug
       if (!isFromWork) return false
-      const workToRelatedProject =
-        rel.to._type === 'relatedProject' &&
+      const workToThirdPartyWork =
+        rel.to._type === 'thirdPartyWork' &&
         activeRelatedWorks.value.includes(rel.to.slug)
       const workToEvent =
         rel.to._type === 'event' && activeEvents.value.includes(rel.to.slug)
@@ -851,7 +852,7 @@ function updateActiveRelationships() {
       const workToWorkForm =
         rel.to._type === 'workForm' &&
         activeWorkForms.value.includes(rel.to.slug)
-      return workToRelatedProject || workToYear || workToWorkForm
+      return workToThirdPartyWork || workToYear || workToWorkForm
     })
     if (activeRelationships.length) {
       newActiveRelationships.push(...activeRelationships)
@@ -859,16 +860,16 @@ function updateActiveRelationships() {
   })
   activeRelatedWorks.value.forEach((slug) => {
     const activeRelationships = relationships.value.filter((rel) => {
-      const isFromRelatedProject =
-        rel.from._type === 'relatedProject' && rel.from.slug === slug
-      if (!isFromRelatedProject) return false
-      const relatedProjectToYear =
+      const isFromThirdPartyWork =
+        rel.from._type === 'thirdPartyWork' && rel.from.slug === slug
+      if (!isFromThirdPartyWork) return false
+      const thirdPartyWorkToYear =
         rel.to._type === 'year' &&
         activeYears.value.includes(parseInt(rel.to.slug))
-      const relatedProjectToWorkForm =
+      const thirdPartyWorkToWorkForm =
         rel.to._type === 'workForm' &&
         activeWorkForms.value.includes(rel.to.slug)
-      return relatedProjectToYear || relatedProjectToWorkForm
+      return thirdPartyWorkToYear || thirdPartyWorkToWorkForm
     })
     if (activeRelationships.length) {
       newActiveRelationships.push(...activeRelationships)
@@ -893,8 +894,8 @@ function updateActiveRelationships() {
       if (!isToYear) return false
       const yearFromWork =
         rel.from._type === 'work' && activeWorks.value.includes(rel.from.slug)
-      const yearFromRelatedProject =
-        rel.from._type === 'relatedProject' &&
+      const yearFromThirdPartyWork =
+        rel.from._type === 'thirdPartyWork' &&
         activeRelatedWorks.value.includes(rel.from.slug)
       const yearFromEvent =
         rel.from._type === 'event' && activeEvents.value.includes(rel.from.slug)
@@ -903,7 +904,7 @@ function updateActiveRelationships() {
         activeProjects.value.includes(rel.from.slug)
       return (
         yearFromWork ||
-        yearFromRelatedProject ||
+        yearFromThirdPartyWork ||
         yearFromProject ||
         yearFromEvent
       )
@@ -919,8 +920,8 @@ function updateActiveRelationships() {
       if (!isFromWorkForm) return false
       const workFormFromWork =
         rel.to._type === 'work' && activeWorks.value.includes(rel.to.slug)
-      const workFormFromRelatedProject =
-        rel.to._type === 'relatedProject' &&
+      const workFormFromThirdPartyWork =
+        rel.to._type === 'thirdPartyWork' &&
         activeRelatedWorks.value.includes(rel.to.slug)
       const workFormFromEvent =
         rel.to._type === 'event' && activeEvents.value.includes(rel.to.slug)
@@ -928,7 +929,7 @@ function updateActiveRelationships() {
         rel.to._type === 'project' && activeProjects.value.includes(rel.to.slug)
       return (
         workFormFromWork ||
-        workFormFromRelatedProject ||
+        workFormFromThirdPartyWork ||
         workFormFromProject ||
         workFormFromEvent
       )
@@ -995,7 +996,7 @@ function drawCanvas() {
     //   relationship.to.y,
     // )
     if (CONTEXT) {
-      if (relationship.to._type === 'relatedProject') {
+      if (relationship.to._type === 'thirdPartyWork') {
         CONTEXT.lineWidth = 2
         CONTEXT.setLineDash([8, 2])
       } else if (
@@ -1100,7 +1101,7 @@ function drawCanvas() {
     <nav v-if="relatedWorks?.length">
       <div
         v-for="(work, index) in relatedWorks.filter(
-          (w) => w._type === 'relatedProject',
+          (w) => w._type === 'thirdPartyWork',
         )"
         :key="work._id"
         class="projects-constellation__node-container"

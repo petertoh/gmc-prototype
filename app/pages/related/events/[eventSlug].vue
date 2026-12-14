@@ -1,6 +1,13 @@
 <template>
   <ViewPage>
-    <template #section-1>
+    <template
+      v-if="
+        relatedEvents.length ||
+        relatedPublications.length ||
+        relatedWorks.length
+      "
+      #section-1
+    >
       <ViewRelated
         :events="relatedEvents"
         :publications="relatedPublications"
@@ -22,27 +29,11 @@ const { data: event } = await useSanityQuery<EventQueryResult>(eventQuery, {
   slug: useRoute().params.eventSlug,
 })
 
-const relatedEvents = computed(
+const { relatedEvents, relatedPublications, relatedWorks } = useRelatedItems(
   () =>
-    (event.value?.relatedProjects
-      ?.map((p) => p.related)
-      .flat()
-      .filter(
-        (e) => e._type === 'event' && e._id !== event.value?._id,
-      ) as EventsQueryResult) || [],
-)
-const relatedPublications = computed(
-  () =>
-    event.value?.relatedProjects
-      ?.map((p) => p.related)
-      .flat()
-      .filter((e) => e._type === 'publication') || [],
-)
-const relatedWorks = computed(
-  () =>
-    event.value?.relatedProjects
-      ?.map((p) => p.related)
-      .flat()
-      .filter((e) => e._type === 'relatedProject') || [],
+    event.value?.isImpossibleProject
+      ? event.value.relatedImpossibleProject?.related
+      : [],
+  () => event.value?._id,
 )
 </script>

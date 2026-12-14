@@ -84,12 +84,13 @@ export const workPageQuery = defineQuery(`
   }
 `)
 
-export const relatedWorkQuery = defineQuery(`
-  *[_type == "relatedProject" && slug.current == $slug][0]{
+export const thirdPartyWorkQuery = defineQuery(`
+  *[_type == "thirdPartyWork" && slug.current == $slug][0]{
     ${workFields},
     isImpossibleProject,
-    relatedProjects[]->{
+    relatedImpossibleProject->{
       "related": ${relatedItemsSubquery}
-    }
+    },
+    relatedProjects
   }
 `)

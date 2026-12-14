@@ -30,6 +30,7 @@
 const props = defineProps<{
   link?: any
   nodeType: string
+  isImpossibleProject?: boolean
 }>()
 </script>
 
@@ -53,17 +54,19 @@ const props = defineProps<{
   color: white;
 }
 .node--project {
-  background-color: #4c4c4c;
-  color: white;
-  border-color: #4c4c4c;
+  /* background-color: #ffe7e7; */
 }
 .node--work {
-  background-color: rgb(247, 247, 255);
+  /* background-color: rgb(247, 247, 255); */
+  border-style: dashed;
 }
-.node--relatedProject,
-.node--event {
-  background-color: #ffe7e7;
-  border-color: #ffe7e7;
+.node--thirdPartyWork,
+.node--event,
+.node--publication {
+  /* background-color: #ffe7e7; */
+  /* border-color: #ffe7e7; */
+  border-style: dotted;
+  border-color: var(--color-text-muted);
 }
 .node--year,
 .node--eventType {
@@ -77,13 +80,12 @@ const props = defineProps<{
   border-color: #ececec;
   /* border-radius: 0.5em; */
 }
-.node--workMedium {
-  color: rgb(119, 119, 119);
-  border-color: #ffffff;
-  /* border-radius: 0.5em; */
-}
 .node--artist {
   background-color: #ffffff;
   border-color: #ffffff;
+}
+.node--impossible {
+  background-color: #ffcccc;
+  border-color: #ffcccc;
 }
 </style>

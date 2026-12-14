@@ -24,7 +24,7 @@
 
 <script lang="ts" setup>
 const props = defineProps<{
-  relatedWork: RelatedWorkQueryResult | null
+  relatedWork: thirdPartyWorkQueryResult | null
 }>()
 
 const workForms = computed(() => [

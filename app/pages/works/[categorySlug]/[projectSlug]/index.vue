@@ -25,14 +25,11 @@ const { data: project } = await useSanityQuery<ProjectQueryResult>(
   },
 )
 
-const relatedEvents = computed(
-  () => project.value?.related?.filter((e) => e._type === 'event') || [],
-)
-const relatedPublications = computed(
-  () => project.value?.related?.filter((e) => e._type === 'publication') || [],
-)
-const relatedWorks = computed(
-  () =>
-    project.value?.related?.filter((e) => e._type === 'relatedProject') || [],
+const { relatedEvents, relatedPublications, relatedWorks } = useRelatedItems(
+  () => [
+    ...(project.value?.related || []),
+    ...(project.value?.impossibleProjects?.flatMap((p) => p.related || []) ||
+      []),
+  ],
 )
 </script>

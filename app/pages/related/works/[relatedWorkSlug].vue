@@ -1,6 +1,13 @@
 <template>
   <ViewPage>
-    <template #section-1>
+    <template
+      v-if="
+        relatedEvents.length ||
+        relatedPublications.length ||
+        relatedWorks.length
+      "
+      #section-1
+    >
       <ViewRelated
         :events="relatedEvents"
         :publications="relatedPublications"
@@ -16,36 +23,20 @@
 </template>
 
 <script lang="ts" setup>
-import { relatedWorkQuery } from '~/assets/groq/work'
+import { thirdPartyWorkQuery } from '~/assets/groq/work'
 
-const { data: relatedWork } = await useSanityQuery<RelatedWorkQueryResult>(
-  relatedWorkQuery,
+const { data: relatedWork } = await useSanityQuery<ThirdPartyWorkQueryResult>(
+  thirdPartyWorkQuery,
   {
     slug: useRoute().params.relatedWorkSlug,
   },
 )
 
-const relatedEvents = computed(
+const { relatedEvents, relatedPublications, relatedWorks } = useRelatedItems(
   () =>
-    (relatedWork.value?.relatedProjects
-      ?.map((p) => p.related)
-      .flat()
-      .filter(
-        (e) => e._type === 'event' && e._id !== relatedWork.value?._id,
-      ) as EventsQueryResult) || [],
-)
-const relatedPublications = computed(
-  () =>
-    relatedWork.value?.relatedProjects
-      ?.map((p) => p.related)
-      .flat()
-      .filter((e) => e._type === 'publication') || [],
-)
-const relatedWorks = computed(
-  () =>
-    relatedWork.value?.relatedProjects
-      ?.map((p) => p.related)
-      .flat()
-      .filter((e) => e._type === 'relatedProject') || [],
+    relatedWork.value?.isImpossibleProject
+      ? relatedWork.value.relatedImpossibleProject?.related
+      : [],
+  () => relatedWork.value?._id,
 )
 </script>

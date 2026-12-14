@@ -35,6 +35,6 @@ const relatedPublications = computed(
   () => allRelated.value.filter((e) => e._type === 'publication') || [],
 )
 const relatedWorks = computed(
-  () => allRelated.value.filter((e) => e._type === 'relatedProject') || [],
+  () => allRelated.value.filter((e) => e._type === 'thirdPartyWork') || [],
 )
 </script>

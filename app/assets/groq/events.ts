@@ -15,8 +15,8 @@ export const eventNodeFields = `
   eventType,
   dates{${datesFields}},
   isImpossibleProject,
-  relatedProjects,
-  relatedWorks
+  relatedImpossibleProject,
+  relatedProjects
 `
 
 export const eventsQuery = defineQuery(
@@ -29,7 +29,8 @@ export const eventQuery =
   defineQuery(`*[_type == "event" && slug.current == $slug][0]{
     ${baseEventItemFields},
     media[]{${mediaFields}},
-    relatedProjects[]->{
+    relatedImpossibleProject->{
       "related": ${relatedItemsSubquery}
-    }
+    },
+    relatedProjects
   }`)

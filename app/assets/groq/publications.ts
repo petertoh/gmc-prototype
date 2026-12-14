@@ -13,8 +13,8 @@ export const publicationNodeFields = `
   "slug": slug.current,
   publicationDate,
   isImpossibleProject,
-  relatedProjects,
-  relatedWorks
+  relatedImpossibleProject,
+  relatedProjects
 `
 
 export const publicationsQuery = defineQuery(
@@ -26,7 +26,8 @@ export const publicationQuery =
     ${basePublicationItemFields},
     description,
     media[]{${mediaFields}},
-    relatedProjects[]->{
+    relatedImpossibleProject->{
       "related": ${relatedItemsSubquery}
-    }
+    },
+    relatedProjects
   }`)

@@ -4,7 +4,7 @@
     <h3 :class="{ 'node-selected': $route.query[work._type] === work.slug }">
       <BaseNode
         :link="{
-          to: `?${['publication', 'event'].includes(work._type) ? 'related' : work._type}=${work.slug}`,
+          to: `?${['publication', 'event', 'thirdPartyWork'].includes(work._type) ? 'related' : work._type}=${work.slug}`,
         }"
         :node-type="work._type"
         >{{ work.title }}</BaseNode
@@ -12,7 +12,9 @@
     </h3>
 
     <BaseDate
-      v-if="['event', 'work'].includes(work._type) && work.dates"
+      v-if="
+        ['event', 'work', 'thirdPartyWork'].includes(work._type) && work.dates
+      "
       :date="work.dates"
       :link-to-year="true"
     />
@@ -41,6 +43,7 @@
       <BaseNode
         :link="{ to: `?eventType=${work.eventType}` }"
         node-type="eventType"
+        :is-impossible-project="work.isImpossibleProject || false"
         >{{ work.eventType }}</BaseNode
       >
     </div>
@@ -68,6 +71,7 @@ const props = defineProps<{
     | ProjectsNetworkQueryResult['projects'][number]
     | ProjectsNetworkQueryResult['events'][number]
     | ProjectsNetworkQueryResult['publications'][number]
+    | ProjectsNetworkQueryResult['thirdPartyWorks'][number]
   inline?: boolean
 }>()
 </script>

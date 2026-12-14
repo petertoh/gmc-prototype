@@ -66,7 +66,7 @@ const currentWorkForm = computed(() => {
 const currentYear = computed(() => {
   return useRoute().query.year
 })
-const currentRelatedProject = computed(() => {
+const currentThirdPartyWork = computed(() => {
   return data?.projects
     .filter(
       (project) =>
@@ -74,13 +74,13 @@ const currentRelatedProject = computed(() => {
           work.related?.some(
             (related) =>
               related.slug === useRoute().query.related &&
-              related._type === 'relatedProject',
+              related._type === 'thirdPartyWork',
           ),
         ) ||
         project.related?.some(
           (related) =>
             related.slug === useRoute().query.related &&
-            related._type === 'relatedProject',
+            related._type === 'thirdPartyWork',
         ),
     )
     .flatMap((project) => [
@@ -90,7 +90,7 @@ const currentRelatedProject = computed(() => {
     .find(
       (related) =>
         related.slug === useRoute().query.related &&
-        related._type === 'relatedProject',
+        related._type === 'thirdPartyWork',
     )
 })
 const currentEvent = computed(() => {
@@ -265,9 +265,9 @@ const currentRelatedWorks = computed(() => {
       <ProjectsTreeWorkNode :work="currentWork" />
     </div>
 
-    <div v-if="currentRelatedProject" class="projects-sidebar__title">
+    <div v-if="currentThirdPartyWork" class="projects-sidebar__title">
       <!-- <h3>Current Related Project</h3> -->
-      <ProjectsTreeWorkNode :work="currentRelatedProject" />
+      <ProjectsTreeWorkNode :work="currentThirdPartyWork" />
     </div>
 
     <div v-if="currentEvent" class="projects-sidebar__title">

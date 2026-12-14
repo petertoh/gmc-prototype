@@ -55,6 +55,12 @@ export const projectQuery = defineQuery(`
         "slug": slug.current
       },
     },
-    "related": ${relatedItemsSubquery}
+    "related": ${relatedItemsSubquery},
+    "impossibleProjects": *[_type == "impossibleProject" && references(^._id)]{
+      _id,
+      title,
+      "slug": slug.current,
+      "related": ${relatedItemsSubquery}
+    }
   }
 `)

@@ -1,5 +1,4 @@
 import { datesFields } from './dates'
-import { mediaFields } from './media'
 
 // Shared item fields for events, publications and related projects.
 // Keep this module free of imports from the other query files to avoid circular dependencies.
@@ -51,12 +50,11 @@ export const publicationItemFields = `
     "slug": slug.current,
     category[0]->{
       "slug": slug.current
-    },
-    isImpossibleProject
+    }
   }
 `
 
-export const relatedProjectItemFields = `
+export const thirdPartyWorkItemFields = `
   _id,
   _type,
   artist[]->{
@@ -77,23 +75,23 @@ export const relatedProjectItemFields = `
   },
   link,
   isImpossibleProject,
+  relatedImpossibleProject,
   relatedProjects[]->{
     _key,
     title,
     "slug": slug.current,
-    category[0]->{"slug": slug.current},
-    isImpossibleProject
+    category[0]->{"slug": slug.current}
   }
 `
 
 // Everything that references the current document (use inside a projection or at the top level)
-export const relatedItemsSubquery = `*[(_type == "event" || _type == "publication" || _type == "relatedProject") && references(^._id)]{
+export const relatedItemsSubquery = `*[(_type == "event" || _type == "publication" || _type == "thirdPartyWork") && references(^._id)]{
   (_type == "event") => {${eventItemFields}},
   (_type == "publication") => {${publicationItemFields}},
-  (_type == "relatedProject") => {${relatedProjectItemFields}}
+  (_type == "thirdPartyWork") => {${thirdPartyWorkItemFields}}
 }`
 
-export const relatedProjectNodeFields = `
+export const thirdPartyWorkNodeFields = `
   _id,
   _type,
   title,
@@ -101,19 +99,6 @@ export const relatedProjectNodeFields = `
   dates{${datesFields}},
   workForm,
   isImpossibleProject,
-  relatedProjects,
-  relatedWorks
+  relatedImpossibleProject,
+  relatedProjects
 `
-
-// export const relatedProjectFields = `
-//   ${relatedProjectItemFields},
-//   media[]{${mediaFields}},
-//   medium[]->{
-//     _id,
-//     _type,
-//     name,
-//     "slug": slug.current
-//   },
-//   dimensions,
-//   description
-// `

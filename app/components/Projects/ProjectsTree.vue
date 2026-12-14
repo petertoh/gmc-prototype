@@ -14,13 +14,29 @@ const tree = computed(() => {
             works: project.works?.map((workRef) => {
               return {
                 ...data?.works?.find((work) => work._id === workRef._ref),
-                related: [...data.publications, ...data.events].filter((item) =>
-                  item.relatedWorks?.some((work) => work._ref === workRef._ref),
+                related: [
+                  ...data.publications,
+                  ...data.events,
+                  ...data.thirdPartyWorks,
+                ].filter((item) =>
+                  item.relatedProjects?.some(
+                    (work) => work._ref === workRef._ref,
+                  ),
                 ),
               }
             }),
-            related: [...data.publications, ...data.events].filter((item) =>
-              item.relatedProjects?.some((proj) => proj._ref === project._id),
+            related: [
+              ...data.publications,
+              ...data.events,
+              ...data.thirdPartyWorks,
+            ].filter(
+              (item) =>
+                (item.isImpossibleProject &&
+                  item.relatedImpossibleProject?._ref === project._id) ||
+                (!item.isImpossibleProject &&
+                  item.relatedProjects?.some(
+                    (proj) => proj._ref === project._id,
+                  )),
             ),
           }
         }),
