@@ -13,14 +13,11 @@
 
     <ViewBody v-if="$route.name === 'index' && page?.categories?.length">
       <ul class="map-view__categories">
-        <li v-for="category in page.categories" :key="category._id">
-          <NuxtLink
-            :to="`/works/${category.slug}`"
-            class="map-view__category-link"
-          >
-            <span class="map-view__category-tag">Category: </span>
-            <span>{{ category.name }}</span>
-          </NuxtLink>
+        <li
+          v-for="category in page.categories"
+          :key="category._id"
+          class="map-view__category"
+        >
           <div>{{ category.shortDescription }}</div>
         </li>
       </ul>
@@ -35,8 +32,11 @@ defineProps<{
 </script>
 
 <style scoped>
-/* .map-view {
-} */
+.map-view {
+  flex: 1;
+  position: relative;
+}
+
 .map-view__constellation {
   width: 100%;
   height: auto;
@@ -50,15 +50,14 @@ defineProps<{
   list-style: none;
   padding: 0 0 0 1rem;
   margin: 0;
+  display: none;
 }
-.map-view__categories li {
-  &::before {
-    content: '•';
-    display: inline-block;
-    width: 1em;
-    margin-left: -1em;
-    color: var(--color-link);
-  }
+
+.map-view__category {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
 }
 
 .map-view__category-tag {
