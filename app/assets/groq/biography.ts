@@ -4,14 +4,7 @@ import { mediaFields } from './media'
 export const biographyQuery = defineQuery(`
 *[_type == "biography"][0]{
   title,
-  intro,
+  shortDescription,
   bio,
   media[]{${mediaFields}},
-}`)
-
-export const biographyIntroQuery = defineQuery(`
-*[_type == "biography"][0]{
-  title,
-  intro,
-  media[0...2]{${mediaFields}},
 }`)

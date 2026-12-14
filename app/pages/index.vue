@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { biographyIntroQuery } from '~/assets/groq/biography'
+import { homePageQuery } from '~/assets/groq/home'
 import { exploreQuery } from '~/assets/groq/explore'
 import { relatedToHomeQuery } from '~/assets/groq/related'
 
@@ -26,10 +26,10 @@ watchEffect(() => (isExplore.value = useRoute().query?.explorePath))
  */
 const { data: homeData } = await useSanityQuery<{
   related: RelatedToHomeQueryResult
-  biography: BiographyIntroQueryResult
+  page: HomePageQueryResult
 }>(`{
   "related": ${relatedToHomeQuery},
-  "biography": ${biographyIntroQuery}
+  "page": ${homePageQuery}
 }`)
 </script>
 
@@ -48,9 +48,9 @@ const { data: homeData } = await useSanityQuery<{
     </template>
 
     <template #section-2>
-      <ViewBiographyIntro
-        v-if="homeData?.biography"
-        :biography="homeData?.biography"
+      <ViewHomePageSections
+        v-if="homeData?.page?.sections"
+        :sections="homeData?.page?.sections"
       />
     </template>
   </ViewPage>

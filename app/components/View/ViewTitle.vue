@@ -13,6 +13,6 @@ defineProps<{
 <style scoped>
 .view-title {
   padding-left: var(--width-gutter);
-  margin-top: 0;
+  margin: 0;
 }
 </style>

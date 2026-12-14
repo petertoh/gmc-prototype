@@ -2,10 +2,6 @@
   <div class="biography">
     <ViewTitle>{{ biography?.title }}</ViewTitle>
     <ViewBody>
-      <div class="biography__intro t-heading">
-        <BaseBlocks :blocks="biography?.intro || undefined" />
-      </div>
-
       <BaseBlocks :blocks="biography?.bio || undefined" />
 
       <div class="biography__media">
