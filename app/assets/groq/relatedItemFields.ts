@@ -96,6 +96,7 @@ export const thirdPartyWorkNodeFields = `
   _type,
   title,
   "slug": slug.current,
+  artist[]->{name},
   dates{${datesFields}},
   workForm,
   isImpossibleProject,

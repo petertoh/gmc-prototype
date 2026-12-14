@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { homePageQuery } from '~/assets/groq/home'
 import { exploreQuery } from '~/assets/groq/explore'
-import { relatedToHomeQuery } from '~/assets/groq/related'
 
 /**
  * Explore Mode
@@ -20,38 +18,8 @@ const { data: exploreData } = await useAsyncData<
 // determine if the current view is the explore view based on the route query
 const isExplore = useState('isExplore', () => useRoute().query?.explorePath)
 watchEffect(() => (isExplore.value = useRoute().query?.explorePath))
-
-/**
- * Home page mode
- */
-const { data: homeData } = await useSanityQuery<{
-  related: RelatedToHomeQueryResult
-  page: HomePageQueryResult
-}>(`{
-  "related": ${relatedToHomeQuery},
-  "page": ${homePageQuery}
-}`)
 </script>
 
 <template>
-  <ViewExplore v-if="isExplore && exploreData" :data="exploreData" />
-
-  <ViewPage v-else>
-    <h1 class="visually-hidden">Home</h1>
-
-    <template #section-1>
-      <ViewRelated
-        v-if="homeData?.related"
-        :events="homeData.related.events"
-        :publications="homeData.related.publications"
-      />
-    </template>
-
-    <template #section-2>
-      <ViewHomePageSections
-        v-if="homeData?.page?.sections"
-        :sections="homeData?.page?.sections"
-      />
-    </template>
-  </ViewPage>
+  <ViewExplore v-if="exploreData" :data="exploreData" />
 </template>

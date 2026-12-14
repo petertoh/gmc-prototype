@@ -7,9 +7,13 @@
       `node--${nodeType}`,
       {
         't-label': !['category', 'project', 'work'].includes(nodeType),
+        'node--impossible': isImpossibleProject,
       },
     ]"
   >
+    <span v-if="formattedNodeType" class="node__tag"
+      >{{ formattedNodeType }}:
+    </span>
     <slot />
   </NuxtLink>
   <span
@@ -19,9 +23,13 @@
       `node--${nodeType}`,
       {
         't-label': !['category', 'project', 'work'].includes(nodeType),
+        'node--impossible': isImpossibleProject,
       },
     ]"
   >
+    <span v-if="formattedNodeType" class="node__tag"
+      >{{ formattedNodeType }}:
+    </span>
     <slot />
   </span>
 </template>
@@ -31,7 +39,14 @@ const props = defineProps<{
   link?: any
   nodeType: string
   isImpossibleProject?: boolean
+  tag?: string
 }>()
+
+const formattedNodeType = computed(() => {
+  if (props.nodeType === 'year') return ''
+  const nodeType = props.tag || props.nodeType
+  return nodeType.charAt(0).toUpperCase() + nodeType.slice(1)
+})
 </script>
 
 <style scoped>
@@ -39,6 +54,8 @@ const props = defineProps<{
   display: inline-block;
   color: black;
   padding: 0 0.25em;
+  max-width: 25em;
+  text-wrap: balance;
   border: 1px solid;
   margin: 0.25em;
   &:hover,
@@ -63,16 +80,14 @@ const props = defineProps<{
 .node--thirdPartyWork,
 .node--event,
 .node--publication {
-  /* background-color: #ffe7e7; */
-  /* border-color: #ffe7e7; */
-  border-style: dotted;
-  border-color: var(--color-text-muted);
+  border-color: var(--background-color-muted);
+  background-color: var(--background-color-muted);
 }
 .node--year,
 .node--eventType {
-  background-color: #e8e8e8;
-  border-color: #e8e8e8;
-  /* border-radius: 0.5em; */
+  background-color: var(--background-color-muted);
+  border-color: var(--background-color-muted);
+  border-radius: 1em;
 }
 
 .node--workForm {
@@ -85,7 +100,7 @@ const props = defineProps<{
   border-color: #ffffff;
 }
 .node--impossible {
-  background-color: #ffcccc;
-  border-color: #ffcccc;
+  background-color: var(--background-color-impossible);
+  border-color: var(--background-color-impossible);
 }
 </style>

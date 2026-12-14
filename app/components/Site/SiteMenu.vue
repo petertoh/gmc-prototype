@@ -3,16 +3,11 @@
     <button class="site-menu__toggle" @click="isOpen = !isOpen">
       {{ isOpen ? 'Close' : 'Menu' }}
     </button>
+
     <NuxtLink
-      to="/"
-      class="site-menu__link"
-      :class="{ 't-heading': $route.path === '/' }"
-      >{{ siteSettings?.title ?? 'Estate of Gordon Matta-Clark' }}</NuxtLink
-    >
-    <NuxtLink
-      v-for="item in siteSettings?.navigation"
+      v-for="(item, index) in siteSettings?.navigation"
       :key="item._id"
-      v-show="isOpen"
+      v-show="isOpen || index === 0"
       :to="`/${item.slug}`"
       class="site-menu__link"
       :class="{ 't-heading': $route.path === `/${item.slug}` }"

@@ -1,13 +1,13 @@
 import { defineQuery } from 'groq'
 import { mediaFields } from './media'
-import { datesFields } from './dates'
 import { projectCardFields } from './project'
 
 export const categoryNodeFields = `
   _id,
   _type,
   name,
-  "slug": slug.current
+  "slug": slug.current,
+  projects[]{_ref}
 `
 
 export const categoryFields = `

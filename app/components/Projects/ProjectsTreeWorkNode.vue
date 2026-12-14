@@ -7,17 +7,24 @@
           to: `?${['publication', 'event', 'thirdPartyWork'].includes(work._type) ? 'related' : work._type}=${work.slug}`,
         }"
         :node-type="work._type"
+        :is-impossible-project="
+          'isImpossibleProject' in work && !!work.isImpossibleProject
+        "
+        :tag="tag"
         >{{ work.title }}</BaseNode
       >
     </h3>
 
-    <BaseDate
+    <!-- <BaseDate
       v-if="
-        ['event', 'work', 'thirdPartyWork'].includes(work._type) && work.dates
+        (work._type === 'event' ||
+          work._type === 'work' ||
+          work._type === 'thirdPartyWork') &&
+        work.dates
       "
       :date="work.dates"
       :link-to-year="true"
-    />
+    /> -->
 
     <!-- <template v-if="work.workForm?.length">
       <BaseNode
@@ -39,14 +46,16 @@
       >
     </div> -->
 
-    <div v-if="work._type === 'event'">
+    <!-- <div v-if="work._type === 'event'">
       <BaseNode
         :link="{ to: `?eventType=${work.eventType}` }"
         node-type="eventType"
-        :is-impossible-project="work.isImpossibleProject || false"
+        :is-impossible-project="
+          'isImpossibleProject' in work && !!work.isImpossibleProject
+        "
         >{{ work.eventType }}</BaseNode
       >
-    </div>
+    </div> -->
 
     <!-- <template v-if="work.medium?.length">
       <BaseNode
@@ -74,6 +83,16 @@ const props = defineProps<{
     | ProjectsNetworkQueryResult['thirdPartyWorks'][number]
   inline?: boolean
 }>()
+
+const tag = computed(() => {
+  if (props.work._type === 'event') {
+    return props.work.eventType || ''
+  }
+  if (props.work._type === 'thirdPartyWork') {
+    return props.work.artist?.[0]?.name || ''
+  }
+  return props.work._type
+})
 </script>
 
 <style scoped>

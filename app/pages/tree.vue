@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ProjectsTree />
+    <SiteTree />
   </div>
 </template>
 
