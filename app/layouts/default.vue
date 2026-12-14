@@ -28,13 +28,16 @@ const isExplore = computed(() => useRoute().query?.explorePath)
 .layout {
   display: flex;
   flex-direction: column;
-  height: 100lvh;
+  min-height: 100lvh;
   padding: 0 var(--width-gutter);
 }
 
 .layout__header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
+  background-color: #ffffffa6;
+  backdrop-filter: blur(8px);
 }
 
 .layout__explore {
