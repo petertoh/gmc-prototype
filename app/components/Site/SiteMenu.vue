@@ -1,6 +1,6 @@
 <template>
   <nav class="site-menu">
-    <button class="site-menu__toggle" @click="isOpen = !isOpen">
+    <button class="site-menu__toggle t-heading" @click="isOpen = !isOpen">
       {{ isOpen ? 'Close' : 'Menu' }}
     </button>
 
@@ -9,8 +9,7 @@
       :key="item._id"
       v-show="isOpen || index === 0"
       :to="`/${item.slug}`"
-      class="site-menu__link"
-      :class="{ 't-heading': $route.path === `/${item.slug}` }"
+      class="site-menu__link t-heading"
       >{{ item.title }}</NuxtLink
     >
   </nav>
@@ -20,6 +19,12 @@
 const isOpen = ref(false)
 
 const siteSettings = inject<SiteSettingsQueryResult>('siteSettings')
+
+// close when navigating to a new route
+const route = useRoute()
+watch(route, () => {
+  isOpen.value = false
+})
 </script>
 
 <style scoped>
@@ -34,7 +39,7 @@ const siteSettings = inject<SiteSettingsQueryResult>('siteSettings')
   background: none;
   cursor: pointer;
   padding: 0;
-  font: inherit;
+  font-size: inherit;
   color: var(--color-link);
 }
 
