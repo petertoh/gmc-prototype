@@ -33,13 +33,15 @@
         >
       </nav>
 
-      <h2 class="site-breadcrumbs__dropdown-title">Path History</h2>
+      <template v-if="breadcrumbs?.length > 1">
+        <h2 class="site-breadcrumbs__dropdown-title">Path History</h2>
 
-      <button class="site-breadcrumbs__toggle" @click="isOpen = !isOpen">
-        <span v-if="!isOpen" class="visually-hidden">Path History</span>
-        <span v-else class="visually-hidden">Close history</span>
-        <span aria-hidden="true" class="site-breadcrumbs__toggle-icon" />
-      </button>
+        <button class="site-breadcrumbs__toggle" @click="isOpen = !isOpen">
+          <span v-if="!isOpen" class="visually-hidden">Path History</span>
+          <span v-else class="visually-hidden">Close history</span>
+          <span aria-hidden="true" class="site-breadcrumbs__toggle-icon" />
+        </button>
+      </template>
     </div>
 
     <ClientOnly>
@@ -190,8 +192,9 @@ watch(
   color: inherit;
 }
 .site-breadcrumbs__toggle-icon {
+  position: relative;
   display: inline-block;
-  width: 20px;
+  width: 18px;
   height: 4px;
   border-left: 4px solid currentColor;
   border-right: 4px solid currentColor;
@@ -202,9 +205,9 @@ watch(
     height: 4px;
     background-color: currentColor;
     position: absolute;
-    top: 50%;
+    top: 0;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
   }
 
   .site-breadcrumbs--open & {
