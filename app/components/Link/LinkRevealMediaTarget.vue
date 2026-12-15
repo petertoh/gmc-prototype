@@ -3,6 +3,7 @@
     ref="link"
     :to="to"
     class="media-target"
+    :class="{ 'media-target--zoom': typeof to !== 'string' && to.query?.zoom }"
     :aria-label="ariaLabel"
     :style="
       palette
@@ -98,6 +99,10 @@ const handleMouseMove = (event: MouseEvent) => {
   width: 100%;
   height: 100%;
   overflow: hidden;
+
+  &.media-target--zoom {
+    cursor: zoom-in;
+  }
 }
 .media-target__label {
   display: inline-flex;
@@ -106,6 +111,7 @@ const handleMouseMove = (event: MouseEvent) => {
   left: 0;
   background-color: var(--background-color);
   display: none;
+  min-height: 1em;
   .media-target:hover & {
     display: inline-flex;
   }

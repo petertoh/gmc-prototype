@@ -17,9 +17,12 @@
       <div class="project-card__media">
         <BaseFigure v-if="image" :image="image" hide-caption>
           <template #interaction>
-            <NuxtLink :to="url" class="project-card__link">
-              <span class="visually-hidden">{{ project.title }} details</span>
-            </NuxtLink>
+            <LinkRevealMediaTarget
+              :to="url"
+              :ariaLabel="`${project.title} details`"
+              :palette="image?.asset?.metadata?.palette || undefined"
+              >{{ project.title }}
+            </LinkRevealMediaTarget>
           </template>
         </BaseFigure>
 

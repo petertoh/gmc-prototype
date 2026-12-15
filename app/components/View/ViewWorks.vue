@@ -32,14 +32,14 @@
             <div class="works__category-media">
               <BaseFigure v-if="category.image?.asset" :image="category.image">
                 <template #interaction>
-                  <NuxtLink
+                  <LinkRevealMediaTarget
                     :to="`/works/${category.slug}`"
-                    class="works__category-image-link"
-                  >
-                    <span class="visually-hidden"
-                      >{{ category.name }} details</span
-                    >
-                  </NuxtLink>
+                    :ariaLabel="`${category.name} details`"
+                    :palette="
+                      category.image.asset?.metadata?.palette || undefined
+                    "
+                    >{{ category.name }}
+                  </LinkRevealMediaTarget>
                 </template>
               </BaseFigure>
 

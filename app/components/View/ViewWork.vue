@@ -4,6 +4,13 @@
 
     <ViewBody>
       <BaseFigure v-if="work.media?.[0]?.asset" :image="work.media[0]">
+        <template #interaction>
+          <LinkRevealMediaTarget
+            :to="{ query: { zoom: work.media?.[0]?.asset?._id || '' } }"
+            :ariaLabel="`${work.title} details`"
+            :palette="work.media?.[0]?.asset?.metadata?.palette || undefined"
+          />
+        </template>
         <template #customCaption>
           <div class="work__details">
             {{ work.title }}, <BaseDate :date="work.dates || undefined" /><br />

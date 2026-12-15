@@ -1,7 +1,16 @@
 <template>
   <article class="work-card">
     <ViewBody>
-      <BaseFigure v-if="work.media?.[0]?.asset" :image="work.media[0]" />
+      <BaseFigure v-if="work.media?.[0]?.asset" :image="work.media[0]">
+        <template #interaction>
+          <LinkRevealMediaTarget
+            :to="`/works/${$route.params.categorySlug || 'all'}/${$route.params.projectSlug}/${work.slug}`"
+            :ariaLabel="`${work.title} details`"
+            :palette="work.media?.[0]?.asset?.metadata?.palette || undefined"
+            >{{ work.title }}
+          </LinkRevealMediaTarget>
+        </template>
+      </BaseFigure>
     </ViewBody>
 
     <h3 class="work-card__title t-card-title">
@@ -43,7 +52,7 @@ const props = defineProps<{
     left: calc(var(--width-gutter) / 2);
   }
   .work-card__title:hover &,
-  .work-card:has(.work-card__link:hover) & {
+  .work-card:has(a:hover) & {
     text-decoration: underline;
     color: var(--color-link);
   }
@@ -52,7 +61,7 @@ const props = defineProps<{
 .work-card__tag {
   display: none;
   .work-card__title:hover &,
-  .work-card:has(.work-card__link:hover) & {
+  .work-card:has(a:hover) & {
     display: inline;
     opacity: 0.4;
   }
