@@ -190,6 +190,9 @@ watch(
   background-color: transparent;
   cursor: pointer;
   color: inherit;
+  &:focus {
+    outline: none;
+  }
 }
 .site-breadcrumbs__toggle-icon {
   position: relative;
