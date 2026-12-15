@@ -1,5 +1,5 @@
 <template>
-  <BaseListingItem v-if="publication" tag="Publication">
+  <BaseListingItem v-if="publication" :label="label" tag="Publication">
     <BaseListingItemTitle
       :to="
         publication.isImpossibleProject
@@ -12,35 +12,35 @@
     </BaseListingItemTitle>
 
     <BaseListingItemParagraph v-if="publication.publicationDate">
-      <BaseDate
-        :date="{ dateFormat: 'year', startYear: publication.publicationDate }"
-      />
+      <BaseHoverLabel hoverText="Date">
+        <BaseDate
+          :date="{ dateFormat: 'year', startYear: publication.publicationDate }"
+        />
+      </BaseHoverLabel>
     </BaseListingItemParagraph>
 
     <BaseListingItemParagraph v-if="publication.publisher?.length">
-      {{ publication.publisher?.map((p) => p.name).join(', ') }}
+      <BaseHoverLabel hoverText="Publisher">
+        {{ publication.publisher?.map((p) => p.name).join(', ') }}
+      </BaseHoverLabel>
     </BaseListingItemParagraph>
 
-    <BaseListingItemNav
-      v-if="publication.relatedProjects"
-      :items="
-        publication.relatedProjects.map((p) => ({
-          title: p.title,
-          tag: 'Project',
-          to: `/works/${p.category?.slug || 'all'}/${p.slug}`,
-        }))
-      "
-    />
+    <BaseListingItemNav v-if="publication.relatedProjects" :items="relatedTo" />
   </BaseListingItem>
 </template>
 
 <script lang="ts" setup>
-defineProps<{
+const props = defineProps<{
+  label?: string
   publication: Extract<
     NonNullable<ProjectQueryResult>['related'][number],
     { _type: 'publication' }
   >
 }>()
+
+const { relatedTo } = useUseRelatedItemNav({
+  relatedProjects: props.publication.relatedProjects,
+})
 </script>
 
 <style></style>

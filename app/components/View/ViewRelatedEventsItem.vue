@@ -1,5 +1,6 @@
 <template>
   <BaseListingItem
+    :label="label"
     :tag="event.eventType"
     :is-impossible="event.isImpossibleProject"
   >
@@ -13,31 +14,33 @@
     </BaseListingItemTitle>
 
     <BaseListingItemParagraph v-if="event.dates">
-      <BaseDate :date="event.dates" />
+      <BaseHoverLabel hoverText="Date">
+        <BaseDate :date="event.dates" />
+      </BaseHoverLabel>
     </BaseListingItemParagraph>
 
     <BaseListingItemParagraph v-if="event.venue">
-      {{ event.venue.name }}<br />
-      {{ event.venue.location }}
+      <BaseHoverLabel hoverText="Venue">
+        {{ event.venue.name }} </BaseHoverLabel
+      ><br />
+      <BaseHoverLabel hoverText="Location">
+        {{ event.venue.location }}
+      </BaseHoverLabel>
     </BaseListingItemParagraph>
 
-    <BaseListingItemNav
-      v-if="event.relatedProjects"
-      :items="
-        event.relatedProjects.map((p) => ({
-          title: p.title,
-          tag: 'Project',
-          to: `/works/${p.category?.slug || 'all'}/${p.slug}`,
-        }))
-      "
-    />
+    <BaseListingItemNav v-if="event.relatedProjects" :items="relatedTo" />
   </BaseListingItem>
 </template>
 
 <script lang="ts" setup>
-defineProps<{
+const props = defineProps<{
+  label?: string
   event: EventsQueryResult[number]
 }>()
+
+const { relatedTo } = useUseRelatedItemNav({
+  relatedProjects: props.event.relatedProjects,
+})
 </script>
 
 <style></style>

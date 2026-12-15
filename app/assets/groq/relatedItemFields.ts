@@ -3,6 +3,16 @@ import { datesFields } from './dates'
 // Shared item fields for events, publications and related projects.
 // Keep this module free of imports from the other query files to avoid circular dependencies.
 
+const itemRelatedProjectsFields = `
+  relatedProjects[]->{
+    _id,
+    _type,
+    title,
+    "slug": slug.current,
+    category[0]->{"slug": slug.current}
+  }
+`
+
 export const baseEventItemFields = `
   _id,
   _type,
@@ -18,12 +28,7 @@ export const baseEventItemFields = `
 
 export const eventItemFields = `
   ${baseEventItemFields},
-  relatedProjects[]->{
-    _key,
-    title,
-    "slug": slug.current,
-    category[0]->{"slug": slug.current}
-  }
+  ${itemRelatedProjectsFields}
 `
 
 export const basePublicationItemFields = `
@@ -44,14 +49,7 @@ export const basePublicationItemFields = `
 
 export const publicationItemFields = `
   ${basePublicationItemFields},
-  relatedProjects[]->{
-    _id,
-    title,
-    "slug": slug.current,
-    category[0]->{
-      "slug": slug.current
-    }
-  }
+  ${itemRelatedProjectsFields}
 `
 
 export const thirdPartyWorkItemFields = `
@@ -76,12 +74,7 @@ export const thirdPartyWorkItemFields = `
   link,
   isImpossibleProject,
   relatedImpossibleProject,
-  relatedProjects[]->{
-    _key,
-    title,
-    "slug": slug.current,
-    category[0]->{"slug": slug.current}
-  }
+  ${itemRelatedProjectsFields}
 `
 
 // Everything that references the current document (use inside a projection or at the top level)

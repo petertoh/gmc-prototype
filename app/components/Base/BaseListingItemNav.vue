@@ -33,10 +33,10 @@ defineProps({
   margin: 0;
 }
 .list-item-nav__item {
-  padding-left: 1em;
+  padding-left: calc(var(--width-gutter) - var(--width-gutter-small));
   position: relative;
   &:before {
-    content: '•';
+    content: '▪';
     position: absolute;
     left: 0;
     color: var(--color-link);

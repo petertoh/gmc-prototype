@@ -7,12 +7,22 @@ body,
 .t-body {
   font-family: var(--font-family-main);
   font-weight: 400;
+  line-height: var(--line-height-main);
 }
 
-h1, h2, h3, .t-heading {
+h1, h2, .t-heading {
   font-family: var(--font-family-medium);
   font-weight: 400;
+  a {
+    font-family: inherit;
+    font-weight: inherit;
+  }
 }
+
+h3, .t-subheading {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+} 
 
 h4, h5, h6,
 a,

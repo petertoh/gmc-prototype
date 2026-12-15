@@ -1,7 +1,11 @@
 <template>
-  <section>
+  <section class="view-section">
     <slot />
   </section>
 </template>
 
-<style></style>
+<style scoped>
+.view-section {
+  margin-bottom: var(--spacing-view-item);
+}
+</style>

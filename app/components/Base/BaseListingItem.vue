@@ -1,5 +1,7 @@
 <template>
   <li class="listing-item">
+    <BaseListingItemLabel v-if="label">{{ label }}</BaseListingItemLabel>
+
     <article
       class="listing-item__article"
       :class="{ 'listing-item__article--impossible': isImpossible }"
@@ -12,18 +14,16 @@
 
 <script setup lang="ts">
 defineProps<{
+  label?: string
   tag?: string
   isImpossible?: boolean | null
 }>()
 </script>
 
 <style scoped>
-.listing-item {
-  padding-bottom: var(--spacing-view-item);
+.listing-item:not(:has(.listing-item-label)):not(:first-child) {
+  margin-top: 1em;
 }
-/* .listing-item__article--impossible {
-  border: 1px solid var(--background-color-impossible);
-} */
 .listing-item__tag {
   margin: 0 0.25em 0 0;
   text-transform: capitalize;
