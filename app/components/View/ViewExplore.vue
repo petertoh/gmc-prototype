@@ -31,6 +31,10 @@ const props = defineProps<{
   data: ExploreData
 }>()
 
+const projectsNetwork = inject<ProjectsNetworkQueryResult | null>(
+  'projectsNetwork',
+)
+
 // create a simple array of sequential slides to click through in the explore view
 const slidesData = computed(() => {
   const slides = []
@@ -103,11 +107,15 @@ watchEffect(() => {
   const slide = slides.value[currentSlide.value]
   if (slide?._type !== 'work') return
 
+  const projectSlug = projectsNetwork?.projects.find((project) =>
+    project.works?.some((work) => work._ref === slide._id),
+  )?.slug
+
   const years = formatYears(slide.dates)
 
   addBreadcrumb({
     link: {
-      path: `/works/${slide.category?.slug || 'all'}/${slide.slug}`,
+      path: `/works/${slide.category?.slug || 'all'}/${projectSlug}/${slide.slug}`,
     },
     label: `Work: ${slide.title}${years ? ` (${years})` : ''}`,
   })

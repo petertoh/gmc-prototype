@@ -6,6 +6,7 @@
           to: url,
         }"
         node-type="project"
+        :hide-tag="true"
       >
         <span class="project-card__tag" aria-hidden="true">Project: </span
         >{{ project.title }}

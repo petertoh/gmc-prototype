@@ -1,22 +1,32 @@
 <template>
-  <div class="site-breadcrumbs">
-    <nav class="site-breadcrumbs__nav">
-      <ClientOnly>
-        <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
-          <NuxtLink
-            :to="breadcrumb.link"
-            class="site-breadcrumbs__breadcrumb t-breadcrumb"
-            >{{ breadcrumb.label }}</NuxtLink
-          >
-          <span class="site-breadcrumbs__separator">•</span>
-        </template>
-      </ClientOnly>
-      <NuxtLink
-        :to="{ path: '/', query: { explorePath: '0' } }"
-        class="site-breadcrumbs__breadcrumb t-breadcrumb"
-        >Explore</NuxtLink
-      >
-    </nav>
+  <div class="site-breadcrumbs" :class="{ 'site-breadcrumbs--open': isOpen }">
+    <div class="site-breadcrumbs__toolbar">
+      <nav class="site-breadcrumbs__nav">
+        <ClientOnly>
+          <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
+            <NuxtLink
+              :to="breadcrumb.link"
+              class="site-breadcrumbs__breadcrumb t-breadcrumb"
+              >{{ breadcrumb.label }}</NuxtLink
+            >
+            <span class="site-breadcrumbs__separator">•</span>
+          </template>
+        </ClientOnly>
+        <NuxtLink
+          :to="{ path: '/', query: { explorePath: '0' } }"
+          class="site-breadcrumbs__breadcrumb t-breadcrumb"
+          >Explore</NuxtLink
+        >
+      </nav>
+
+      <button class="site-breadcrumbs__summary" @click="isOpen = !isOpen">
+        See history
+      </button>
+    </div>
+
+    <div class="site-breadcrumbs__content" v-show="isOpen">
+      <SiteHistory />
+    </div>
   </div>
 </template>
 
@@ -106,6 +116,32 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     link = {
       path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}/${newRouteObj.params.workSlug}`,
     }
+  } else if (newName === 'related-publications-publicationSlug') {
+    const publicationTitle =
+      projectsNetwork?.publications?.find(
+        (publication) =>
+          publication.slug === newRouteObj.params.publicationSlug,
+      )?.title ?? ''
+    label = 'Publication: ' + publicationTitle
+    link = {
+      path: `/related/publications/${newRouteObj.params.publicationSlug}`,
+    }
+  } else if (newName === 'related-events-eventSlug') {
+    const event = projectsNetwork?.events?.find(
+      (event) => event.slug === newRouteObj.params.eventSlug,
+    )
+    label = (event?.eventType || '') + ': ' + (event?.title || '')
+    link = {
+      path: `/related/events/${newRouteObj.params.eventSlug}`,
+    }
+  } else if (newName === 'related-works-workSlug') {
+    const work = projectsNetwork?.thirdPartyWorks?.find(
+      (work) => work.slug === newRouteObj.params.workSlug,
+    )
+    label = (work?.artist?.[0]?.name || '') + ': ' + (work?.title ?? '')
+    link = {
+      path: `/related/works/${newRouteObj.params.workSlug}`,
+    }
   }
   //  else if (queryType === 'work') {
   //   const workTitle =
@@ -136,15 +172,22 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
   // }
   return { label, link }
 }
+
+const isOpen = ref(false)
 </script>
 
 <style scoped>
 .site-breadcrumbs {
   display: flex;
+  flex-direction: column;
   position: relative;
   background-color: var(--background-color-muted);
+  &.site-breadcrumbs--open {
+    color: var(--background-color);
+    background-color: var(--color-link);
+  }
 
-  &:after {
+  /* &:after {
     content: '';
     position: absolute;
     top: 0;
@@ -158,7 +201,13 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
     );
     pointer-events: none;
     z-index: 1;
-  }
+  } */
+}
+
+.site-breadcrumbs__toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .site-breadcrumbs__nav {
@@ -167,12 +216,16 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
   gap: 0.5em;
   overflow-x: auto;
   flex: 1;
-  padding: 1rem 10em 1rem var(--width-gutter);
+  padding: 0.25rem 10em 0.25rem var(--width-gutter);
 
   /* hide scrollbar */
   scrollbar-width: none; /* For Firefox */
   &::-webkit-scrollbar {
     display: none; /* For Chrome, Safari, and Opera */
+  }
+
+  .site-breadcrumbs--open & {
+    visibility: hidden;
   }
 }
 
@@ -189,5 +242,16 @@ function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
 
 .site-breadcrumbs__separator {
   color: var(--color-text-muted);
+}
+
+.site-breadcrumbs__summary {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.site-breadcrumbs__content {
+  max-width: 100%;
+  padding: var(--width-gutter) 80vw var(--width-gutter) var(--width-gutter);
+  overflow-x: auto;
 }
 </style>

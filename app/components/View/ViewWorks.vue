@@ -19,6 +19,7 @@
             <BaseNode
               node-type="category"
               :link="{ to: `/works/${category.slug}` }"
+              :hide-tag="true"
               >{{ category.name }}</BaseNode
             >
           </h3>

@@ -157,16 +157,7 @@ const tree = computed(() => {
                         v-for="relatedWork in work.related"
                         :key="relatedWork._id"
                       >
-                        <BaseNode
-                          :link="{
-                            to: `/related/${relatedWork._type === 'thirdPartyWork' ? 'works' : `${relatedWork._type}s`}/${relatedWork.slug}`,
-                          }"
-                          :is-impossible-project="
-                            relatedWork.isImpossibleProject || false
-                          "
-                          :node-type="relatedWork._type"
-                          >{{ relatedWork.title }}</BaseNode
-                        >
+                        <ProjectsTreeWorkNode :work="relatedWork" />
                       </li>
                     </ul>
                   </li>
@@ -176,16 +167,7 @@ const tree = computed(() => {
                     v-for="relatedWork in project.related"
                     :key="relatedWork._id"
                   >
-                    <BaseNode
-                      :link="{
-                        to: `/related/${relatedWork._type === 'thirdPartyWork' ? 'works' : `${relatedWork._type}s`}/${relatedWork.slug}`,
-                      }"
-                      :is-impossible-project="
-                        relatedWork.isImpossibleProject || false
-                      "
-                      :node-type="relatedWork._type"
-                      >{{ relatedWork.title }}</BaseNode
-                    >
+                    <ProjectsTreeWorkNode :work="relatedWork" />
                   </li>
                 </ul>
               </li>

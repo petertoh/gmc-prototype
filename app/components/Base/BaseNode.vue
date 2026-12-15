@@ -11,7 +11,7 @@
       },
     ]"
   >
-    <span v-if="formattedNodeType" class="node__tag"
+    <span v-if="formattedNodeType && !hideTag" class="node__tag"
       >{{ formattedNodeType }}:
     </span>
     <slot />
@@ -27,7 +27,7 @@
       },
     ]"
   >
-    <span v-if="formattedNodeType" class="node__tag"
+    <span v-if="formattedNodeType && !hideTag" class="node__tag"
       >{{ formattedNodeType }}:
     </span>
     <slot />
@@ -40,6 +40,7 @@ const props = defineProps<{
   nodeType: string
   isImpossibleProject?: boolean
   tag?: string
+  hideTag?: boolean
 }>()
 
 const formattedNodeType = computed(() => {
@@ -54,10 +55,10 @@ const formattedNodeType = computed(() => {
   display: inline-block;
   color: black;
   padding: 0 0.25em;
-  max-width: 25em;
-  text-wrap: balance;
+  /* max-width: 25em; */
+  /* text-wrap: balance; */
   border: 1px solid;
-  margin: 0.25em;
+  /* margin: 0.25em; */
   &:hover,
   .node-selected & {
     background-color: var(--color-link);
@@ -71,10 +72,10 @@ const formattedNodeType = computed(() => {
   color: white;
 }
 .node--project {
-  /* background-color: #ffe7e7; */
+  background-color: var(--background-color);
 }
 .node--work {
-  /* background-color: rgb(247, 247, 255); */
+  color: inherit;
   border-style: dashed;
 }
 .node--thirdPartyWork,
@@ -82,6 +83,10 @@ const formattedNodeType = computed(() => {
 .node--publication {
   border-color: var(--background-color-muted);
   background-color: var(--background-color-muted);
+  &.node--impossible {
+    background-color: var(--background-color-impossible);
+    border-color: var(--background-color-impossible);
+  }
 }
 .node--year,
 .node--eventType {
@@ -99,8 +104,7 @@ const formattedNodeType = computed(() => {
   background-color: #ffffff;
   border-color: #ffffff;
 }
-.node--impossible {
-  background-color: var(--background-color-impossible);
-  border-color: var(--background-color-impossible);
+.node--page {
+  color: inherit;
 }
 </style>
