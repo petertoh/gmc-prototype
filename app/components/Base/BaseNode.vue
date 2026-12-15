@@ -8,6 +8,7 @@
       {
         't-label': !['category', 'project', 'work'].includes(nodeType),
         'node--impossible': isImpossibleProject,
+        'node--transparent': transparent,
       },
     ]"
   >
@@ -24,6 +25,7 @@
       {
         't-label': !['category', 'project', 'work'].includes(nodeType),
         'node--impossible': isImpossibleProject,
+        'node--transparent': transparent,
       },
     ]"
   >
@@ -41,6 +43,7 @@ const props = defineProps<{
   isImpossibleProject?: boolean
   tag?: string
   hideTag?: boolean
+  transparent?: boolean
 }>()
 
 const formattedNodeType = computed(() => {
@@ -106,5 +109,15 @@ const formattedNodeType = computed(() => {
 }
 .node--page {
   color: inherit;
+}
+.node--transparent {
+  background-color: transparent;
+  border-color: transparent;
+  color: inherit;
+  &.node--impossible {
+    background-color: transparent;
+    border-color: transparent;
+    color: inherit;
+  }
 }
 </style>

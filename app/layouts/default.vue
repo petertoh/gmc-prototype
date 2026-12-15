@@ -5,7 +5,7 @@
       <SiteMenu />
     </header>
 
-    <div v-if="isExplore" class="layout__explore">
+    <div v-if="$route.name === 'index'" class="layout__explore">
       <slot />
     </div>
 
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-const isExplore = computed(() => useRoute().query?.explorePath)
+// const isExplore = computed(() => useRoute().query?.explorePath)
 </script>
 
 <style scoped>

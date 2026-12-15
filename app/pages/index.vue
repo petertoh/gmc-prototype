@@ -15,9 +15,9 @@ const { data: exploreData } = await useAsyncData<
   transform: transformExploreData,
 })
 
-// determine if the current view is the explore view based on the route query
-const isExplore = useState('isExplore', () => useRoute().query?.explorePath)
-watchEffect(() => (isExplore.value = useRoute().query?.explorePath))
+// // determine if the current view is the explore view based on the route query
+// const isExplore = useState('isExplore', () => useRoute().query?.explorePath)
+// watchEffect(() => (isExplore.value = useRoute().query?.explorePath))
 </script>
 
 <template>

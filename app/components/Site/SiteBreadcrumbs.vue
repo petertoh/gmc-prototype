@@ -4,54 +4,72 @@
       <nav class="site-breadcrumbs__nav">
         <ClientOnly>
           <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
-            <NuxtLink
-              :to="breadcrumb.link"
-              class="site-breadcrumbs__breadcrumb t-breadcrumb"
-              >{{ breadcrumb.label }}</NuxtLink
+            <template
+              v-if="
+                !(
+                  i === breadcrumbs.length - 1 &&
+                  (typeof breadcrumb.link === 'string'
+                    ? breadcrumb.link === '/'
+                    : 'path' in breadcrumb.link && breadcrumb.link.path === '/')
+                )
+              "
             >
-            <span class="site-breadcrumbs__separator">•</span>
+              <NuxtLink
+                v-if="breadcrumb.label"
+                :to="breadcrumb.link"
+                class="site-breadcrumbs__breadcrumb t-breadcrumb"
+                >{{ breadcrumb.label }}</NuxtLink
+              >
+              <span class="site-breadcrumbs__separator">•</span>
+            </template>
           </template>
         </ClientOnly>
+
+        <!-- permanent breadcrumb to explore because it is not in the main menu -->
         <NuxtLink
-          :to="{ path: '/', query: { explorePath: '0' } }"
+          :to="{ path: '/' }"
           class="site-breadcrumbs__breadcrumb t-breadcrumb"
           >Explore</NuxtLink
         >
       </nav>
 
-      <button class="site-breadcrumbs__summary" @click="isOpen = !isOpen">
-        See history
+      <h2 class="site-breadcrumbs__dropdown-title">Path History</h2>
+
+      <button class="site-breadcrumbs__toggle" @click="isOpen = !isOpen">
+        <span v-if="!isOpen" class="visually-hidden">Path History</span>
+        <span v-else class="visually-hidden">Close history</span>
+        <span aria-hidden="true" class="site-breadcrumbs__toggle-icon" />
       </button>
     </div>
 
-    <div class="site-breadcrumbs__content" v-show="isOpen">
-      <SiteHistory />
-    </div>
+    <ClientOnly>
+      <div ref="dropdown" class="site-breadcrumbs__dropdown" v-show="isOpen">
+        <SiteHistory />
+      </div>
+    </ClientOnly>
   </div>
 </template>
 
 <script lang="ts" setup>
-const projectsNetwork = inject<ProjectsNetworkQueryResult | null>(
-  'projectsNetwork',
-)
+const { breadcrumbs, addBreadcrumb, getBreadcrumbLinkAndLabel } =
+  useBreadcrumbs()
 
-const { breadcrumbs, addBreadcrumb } = useBreadcrumbs()
-
+/**
+ * Watch path changes to update breadcrumbs.
+ * Do not watch useRoute().fullPath, any function that uses query parameters
+ * should be handled separately to avoid triggering unnecessary updates, e.g. explore paths and images.
+ */
 watch(
-  () => useRoute().fullPath,
+  () => useRoute().path,
   () => {
     const newRouteObj = useRoute()
-    if (!newRouteObj.name) return
+
     const { link, label } = getBreadcrumbLinkAndLabel(newRouteObj)
 
-    // Avoid adding 'Explore' breadcrumb when it would be the first one,
+    // Handle failed attempts to get a valid breadcrumb,
+    // avoiding adding 'Explore' breadcrumb when it would be the first one,
     // since there is already a hardcoded instance.
-    if (
-      !label ||
-      (label.toLowerCase() === 'explore' &&
-        (breadcrumbs.value || []).length === 0)
-    )
-      return
+    if (!label) return
 
     // Update breadcrumbs based on the new query
     addBreadcrumb({
@@ -62,118 +80,20 @@ watch(
   { immediate: true },
 )
 
-function getBreadcrumbLinkAndLabel(newRouteObj: ReturnType<typeof useRoute>) {
-  let label = ''
-  let link = {}
-  const newName = newRouteObj.name
-  const newQuery = newRouteObj.query
-  if (newName === 'biography') {
-    label = 'Biography'
-    link = { path: '/biography' }
-  } else if (newName === 'works') {
-    label = 'Works'
-    link = { path: '/works' }
-  } else if (newName === 'events') {
-    label = 'Current & Upcoming'
-    link = { path: '/events' }
-  } else if (newName === 'about') {
-    label = 'About the Estate'
-    link = { path: '/about' }
-  } else if (newName === 'index') {
-    if (newQuery?.explorePath === '0') {
-      label = 'Explore'
-      link = { path: '/', query: { explorePath: newQuery.explorePath } }
-    } else if (!newQuery?.explorePath) {
-      label = 'Home'
-      link = { path: '/' }
-    }
-  } else if (newName === 'works-categorySlug') {
-    const categoryTitle =
-      projectsNetwork?.categories?.find(
-        (category) => category.slug === newRouteObj.params.categorySlug,
-      )?.name ?? ''
-    label = 'Category: ' + categoryTitle
-    link = { path: `/works/${newRouteObj.params.categorySlug}` }
-  } else if (
-    ['works-categorySlug-projectSlug', 'works-all-projectSlug'].includes(
-      String(newName),
-    )
-  ) {
-    const projectTitle =
-      projectsNetwork?.projects?.find(
-        (project) => project.slug === newRouteObj.params.projectSlug,
-      )?.title ?? ''
-    label = 'Project: ' + projectTitle
-    link = {
-      path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}`,
-    }
-  } else if (newName === 'works-categorySlug-projectSlug-workSlug') {
-    const workTitle =
-      projectsNetwork?.works?.find(
-        (work) => work.slug === newRouteObj.params.workSlug,
-      )?.title ?? ''
-    label = 'Work: ' + workTitle
-    link = {
-      path: `/works/${newRouteObj.params.categorySlug || 'all'}/${newRouteObj.params.projectSlug}/${newRouteObj.params.workSlug}`,
-    }
-  } else if (newName === 'related-publications-publicationSlug') {
-    const publicationTitle =
-      projectsNetwork?.publications?.find(
-        (publication) =>
-          publication.slug === newRouteObj.params.publicationSlug,
-      )?.title ?? ''
-    label = 'Publication: ' + publicationTitle
-    link = {
-      path: `/related/publications/${newRouteObj.params.publicationSlug}`,
-    }
-  } else if (newName === 'related-events-eventSlug') {
-    const event = projectsNetwork?.events?.find(
-      (event) => event.slug === newRouteObj.params.eventSlug,
-    )
-    label = (event?.eventType || '') + ': ' + (event?.title || '')
-    link = {
-      path: `/related/events/${newRouteObj.params.eventSlug}`,
-    }
-  } else if (newName === 'related-works-workSlug') {
-    const work = projectsNetwork?.thirdPartyWorks?.find(
-      (work) => work.slug === newRouteObj.params.workSlug,
-    )
-    label = (work?.artist?.[0]?.name || '') + ': ' + (work?.title ?? '')
-    link = {
-      path: `/related/works/${newRouteObj.params.workSlug}`,
-    }
-  }
-  //  else if (queryType === 'work') {
-  //   const workTitle =
-  //     projectsNetwork?.projects
-  //       ?.flatMap((project) => project.works ?? [])
-  //       .find((work) => work.slug === newQuery.work)?.title ?? ''
-  //   label = 'Work: ' + workTitle
-  // } else if (queryType === 'related') {
-  //   const relatedTitle =
-  //     projectsNetwork?.projects
-  //       ?.flatMap((project) => [project, ...(project.works ?? [])])
-  //       .find((work) => work.slug === newQuery.related)?.title ?? ''
-  //   label = 'Related: ' + relatedTitle
-  // } else if (queryType === 'workForm') {
-  //   const workFormTitle =
-  //     projectsNetwork?.projects
-  //       ?.flatMap((project) => [project, ...(project.works ?? [])])
-  //       .find((work) =>
-  //         work.workForm?.some((form) => form.slug === newQuery.workForm),
-  //       )
-  //       ?.workForm?.find((form) => form.slug === newQuery.workForm)?.name ??
-  //     ''
-  //   label = 'Form: ' + workFormTitle
-  // } else if (queryType === 'year') {
-  //   label = 'Year: ' + label
-  // } else if (queryType === 'years') {
-  //   label = 'Years: ' + label
-  // }
-  return { label, link }
-}
-
 const isOpen = ref(false)
+
+// Drag to scroll the history dropdown with a mouse
+const dropdown = ref<HTMLElement | null>(null)
+const { scrollTo } = useDragScroll(dropdown)
+
+// The newest breadcrumb is the first column, so scroll back to the start when
+// one is added, then close the dropdown unless the user took over the scrolling
+watch(
+  () => breadcrumbs.value.length,
+  async () => {
+    if (await scrollTo({ left: 0 })) isOpen.value = false
+  },
+)
 </script>
 
 <style scoped>
@@ -182,12 +102,36 @@ const isOpen = ref(false)
   flex-direction: column;
   position: relative;
   background-color: var(--background-color-muted);
+  max-height: 100dvh;
+
+  &:has(.site-breadcrumbs__toggle:hover),
   &.site-breadcrumbs--open {
     color: var(--background-color);
     background-color: var(--color-link);
   }
+}
 
-  /* &:after {
+.site-breadcrumbs__toolbar {
+  position: relative;
+  display: flex;
+}
+
+.site-breadcrumbs__nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  overflow-x: auto;
+  flex: 1;
+  padding: var(--width-gutter-small) var(--width-gutter);
+
+  /* hide scrollbar */
+  scrollbar-width: none; /* For Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* For Chrome, Safari, and Opera */
+  }
+
+  &:after {
     content: '';
     position: absolute;
     top: 0;
@@ -201,27 +145,15 @@ const isOpen = ref(false)
     );
     pointer-events: none;
     z-index: 1;
-  } */
-}
+  }
 
-.site-breadcrumbs__toolbar {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+  > *:empty {
+    display: none;
+  }
 
-.site-breadcrumbs__nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  overflow-x: auto;
-  flex: 1;
-  padding: 0.25rem 10em 0.25rem var(--width-gutter);
-
-  /* hide scrollbar */
-  scrollbar-width: none; /* For Firefox */
-  &::-webkit-scrollbar {
-    display: none; /* For Chrome, Safari, and Opera */
+  .site-breadcrumbs:has(.site-breadcrumbs__toggle:hover) &,
+  .site-breadcrumbs--open & {
+    visibility: hidden;
   }
 
   .site-breadcrumbs--open & {
@@ -232,7 +164,7 @@ const isOpen = ref(false)
 .site-breadcrumbs__breadcrumb {
   white-space: nowrap;
   color: var(--color-text-muted);
-  &:first-child {
+  &:first-of-type {
     color: var(--color-text);
   }
   &:hover {
@@ -244,14 +176,69 @@ const isOpen = ref(false)
   color: var(--color-text-muted);
 }
 
-.site-breadcrumbs__summary {
-  position: absolute;
-  right: 0;
-  top: 0;
+.site-breadcrumbs__toggle {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  padding: var(--width-gutter-small) 1rem;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  cursor: pointer;
+  color: inherit;
 }
-.site-breadcrumbs__content {
+.site-breadcrumbs__toggle-icon {
+  display: inline-block;
+  width: 20px;
+  height: 4px;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+  &:after {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 4px;
+    background-color: currentColor;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .site-breadcrumbs--open & {
+    background-color: currentColor;
+  }
+}
+
+.site-breadcrumbs__dropdown {
   max-width: 100%;
   padding: var(--width-gutter) 80vw var(--width-gutter) var(--width-gutter);
-  overflow-x: auto;
+  overflow: auto;
+  cursor: grab;
+
+  &[data-drag-scrolling] {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+/* links and buttons are not draggable, so keep their normal cursor */
+.site-breadcrumbs__dropdown :deep(a),
+.site-breadcrumbs__dropdown :deep(button) {
+  cursor: pointer;
+}
+.site-breadcrumbs__dropdown-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--width-gutter-small) var(--width-gutter);
+  margin: 0;
+  display: none;
+
+  .site-breadcrumbs:has(.site-breadcrumbs__toggle:hover) &,
+  .site-breadcrumbs--open & {
+    display: block;
+  }
 }
 </style>

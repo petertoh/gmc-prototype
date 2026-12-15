@@ -1,28 +1,26 @@
 <template>
   <div class="explore-view">
-    <ClientOnly>
-      <div
-        v-for="(slide, index) in slides"
-        :key="slide._id"
-        class="explore-view__slide"
-        v-show="currentSlide === slides.indexOf(slide)"
-      >
-        <div class="explore-view__slide-content">
-          <div v-if="slide._type === 'explorePath'">
-            <BaseBlocks :blocks="slide.text" />
-          </div>
-          <div v-else-if="slide._type === 'work'">
-            Media from {{ slide.title }} ({{ slide.slug }})
-          </div>
+    <div
+      v-for="(slide, index) in slides"
+      :key="slide._id"
+      class="explore-view__slide"
+      v-show="currentSlide === slides.indexOf(slide)"
+    >
+      <div class="explore-view__slide-content">
+        <div v-if="slide._type === 'explorePath'">
+          <BaseBlocks :blocks="slide.text" />
         </div>
-        <NuxtLink
-          :to="index < slides.length - 1 ? slides[index + 1]?.slideLink : '/'"
-          class="explore-view__slide-button"
-        >
-          <span class="visually-hidden">Next</span>
-        </NuxtLink>
+        <div v-else-if="slide._type === 'work'">
+          Media from {{ slide.title }} ({{ slide.slug }})
+        </div>
       </div>
-    </ClientOnly>
+      <NuxtLink
+        :to="index < slides.length - 1 ? slides[index + 1]?.slideLink : '/'"
+        class="explore-view__slide-button"
+      >
+        <span class="visually-hidden">Next</span>
+      </NuxtLink>
+    </div>
   </div>
 </template>
 
@@ -31,9 +29,7 @@ const props = defineProps<{
   data: ExploreData
 }>()
 
-const projectsNetwork = inject<ProjectsNetworkQueryResult | null>(
-  'projectsNetwork',
-)
+const { projectsNetwork, addBreadcrumb } = useBreadcrumbs()
 
 // create a simple array of sequential slides to click through in the explore view
 const slidesData = computed(() => {
@@ -67,14 +63,12 @@ const slidesData = computed(() => {
 const slides = ref(slidesData.value)
 const currentSlide = ref(0)
 
+// use route query to change slides
 watch(
   () => useRoute().query,
   async (newQuery) => {
     const { explorePath, type, slug } = newQuery
     if (!explorePath) {
-      await navigateTo('/')
-    }
-    if (explorePath === '0') {
       currentSlide.value = 0
     } else if (explorePath && slug) {
       currentSlide.value = slides.value.findIndex(
@@ -97,29 +91,34 @@ watch(
         // }
       }
     }
+
+    const slide = slides.value[currentSlide.value]
+
+    if (currentSlide.value === 0) {
+      addBreadcrumb({
+        link: { path: '/' },
+        label: 'Explore',
+      })
+      return
+    }
+
+    if (slide?._type !== 'work') return
+
+    const projectSlug = projectsNetwork?.projects.find((project) =>
+      project.works?.some((work) => work._ref === slide._id),
+    )?.slug
+
+    const years = formatYears(slide.dates)
+
+    addBreadcrumb({
+      link: {
+        path: `/works/${slide.category?.slug || 'all'}/${projectSlug}/${slide.slug}`,
+      },
+      label: `Work: ${slide.title}${years ? ` (${years})` : ''}`,
+    })
   },
   { immediate: true },
 )
-
-// when a slide changes, update the global breadcrumbs
-const { addBreadcrumb } = useBreadcrumbs()
-watchEffect(() => {
-  const slide = slides.value[currentSlide.value]
-  if (slide?._type !== 'work') return
-
-  const projectSlug = projectsNetwork?.projects.find((project) =>
-    project.works?.some((work) => work._ref === slide._id),
-  )?.slug
-
-  const years = formatYears(slide.dates)
-
-  addBreadcrumb({
-    link: {
-      path: `/works/${slide.category?.slug || 'all'}/${projectSlug}/${slide.slug}`,
-    },
-    label: `Work: ${slide.title}${years ? ` (${years})` : ''}`,
-  })
-})
 </script>
 
 <style scoped>

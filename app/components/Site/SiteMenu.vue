@@ -24,7 +24,7 @@ const siteSettings = inject<SiteSettingsQueryResult>('siteSettings')
 
 <style scoped>
 .site-menu {
-  padding: 0.25rem var(--width-gutter);
+  padding: var(--width-gutter-small) var(--width-gutter);
   display: flex;
   gap: 2rem;
 }

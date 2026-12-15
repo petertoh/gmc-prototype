@@ -17,13 +17,13 @@ if (error.value) {
   console.error(error.value)
 }
 
-// Redirect to explore page if not already explored and on the index route
-const hasExplored = useState('hasExplored', () => false)
-const route = useRoute()
-if (route.name === 'index' && !route.query?.explorePath && !hasExplored.value) {
-  navigateTo({ path: '/', query: { explorePath: '0' } })
-  hasExplored.value = true
-}
+// // Redirect to explore page if not already explored and on the index route
+// const hasExplored = useState('hasExplored', () => false)
+// const route = useRoute()
+// if (route.name === 'index' && !route.query?.explorePath && !hasExplored.value) {
+//   navigateTo({ path: '/', query: { explorePath: '0' } })
+//   hasExplored.value = true
+// }
 
 // Make the projects network data available to all child components
 provide('siteSettings', data.value?.siteSettings)
@@ -38,7 +38,12 @@ provide('projectsNetwork', data.value?.projectsNetwork)
     >
       <div id="layout-left" />
     </template>
-    <template v-else-if="data?.categoriesOverview" #column-left>
+    <template
+      v-else-if="
+        !['index'].includes(String($route.name)) && data?.categoriesOverview
+      "
+      #column-left
+    >
       <ViewMap :page="data.categoriesOverview" />
     </template>
 

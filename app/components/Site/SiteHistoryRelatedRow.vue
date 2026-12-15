@@ -1,5 +1,14 @@
 <template>
-  <tr>
+  <tr
+    class="site-history__row"
+    :class="[
+      {
+        'site-history__row--impossible':
+          'isImpossibleProject' in work && !!work.isImpossibleProject,
+      },
+      `site-history__row--level-${rowLevel}`,
+    ]"
+  >
     <td>
       <span class="site-history__row-title">{{ tag }}:</span>
     </td>
@@ -17,6 +26,7 @@
         "
         :tag="tag"
         :hide-tag="true"
+        :transparent="true"
         >{{ work.title }}</BaseNode
       >
     </td>
@@ -32,7 +42,14 @@ const props = defineProps<{
     | ProjectsNetworkQueryResult['publications'][number]
     | ProjectsNetworkQueryResult['thirdPartyWorks'][number]
   breadcrumbs: Breadcrumb[]
+  rowLevel: number
 }>()
 
 const { tag, url } = useUseRelatedNodes({ work: props.work })
 </script>
+
+<style>
+.site-history__row--impossible {
+  color: var(--background-color-impossible);
+}
+</style>
