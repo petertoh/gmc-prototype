@@ -13,6 +13,8 @@ defineProps<{
 <style scoped>
 .view-page-title {
   text-align: center;
-  margin: 0 auto 1em;
+  text-wrap: balance;
+  padding: 0 calc(var(--width-gutter) * 2);
+  margin: 1rem auto;
 }
 </style>
