@@ -35,9 +35,7 @@
                   <LinkRevealMediaTarget
                     :to="`/works/${category.slug}`"
                     :ariaLabel="`${category.name} details`"
-                    :palette="
-                      category.image.asset?.metadata?.palette || undefined
-                    "
+                    :metadata="category.image.asset?.metadata"
                     >{{ category.name }}
                   </LinkRevealMediaTarget>
                 </template>

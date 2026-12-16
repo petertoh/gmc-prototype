@@ -38,7 +38,7 @@
               <LinkRevealMediaTarget
                 :to="`/${section?.section?.slug || ''}`"
                 :ariaLabel="section?.section?.title || 'View page'"
-                :palette="image.asset?.metadata?.palette || undefined"
+                :metadata="image.asset?.metadata"
                 >{{ section?.section?.title }}
               </LinkRevealMediaTarget>
             </template>

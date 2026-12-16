@@ -6,7 +6,7 @@
           <LinkRevealMediaTarget
             :to="`/works/${$route.params.categorySlug || 'all'}/${$route.params.projectSlug}/${work.slug}`"
             :ariaLabel="`${work.title} details`"
-            :palette="work.media?.[0]?.asset?.metadata?.palette || undefined"
+            :metadata="work.media?.[0]?.asset?.metadata"
             >{{ work.title }}
           </LinkRevealMediaTarget>
         </template>

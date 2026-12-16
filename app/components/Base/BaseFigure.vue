@@ -3,41 +3,25 @@
     <div
       class="figure__image-container"
       :style="{
-        '--image-aspect-ratio': aspectRatio,
+        '--image-aspect-ratio': image?.asset?.metadata?.dimensions?.aspectRatio,
       }"
     >
       <MediaSanityImage
         v-if="image"
         :image="image"
-        :alt="image?.alt"
+        :alt="image?.alt || ''"
         :sizes="'sm:100vw md:100vw lg:100vw xl:100vw 2xl:2000px'"
       />
 
       <div v-if="$slots.interaction" class="figure__interaction">
         <slot name="interaction" />
       </div>
-
-      <!-- <div class="figure__palette">
-        <template
-          v-for="(color, key) of image?.asset?.metadata?.palette"
-          :key="key"
-        >
-          <div
-            v-if="typeof color === 'object' && color !== null"
-            class="figure__palette-color"
-            :style="{
-              backgroundColor: color?.background
-                ? color.background
-                : 'transparent',
-              '--color-population': color?.population ? color.population : 0,
-            }"
-          />
-        </template>
-      </div> -->
     </div>
+
     <figcaption v-if="$slots.customCaption">
       <slot name="customCaption" />
     </figcaption>
+
     <figcaption
       v-else-if="image?.caption && !hideCaption"
       class="figure__caption t-caption"
@@ -52,12 +36,6 @@ const props = defineProps<{
   image?: MediaFields | null
   hideCaption?: boolean
 }>()
-
-const aspectRatio = computed(() => {
-  const width = props.image?.asset?.metadata?.dimensions?.width
-  const height = props.image?.asset?.metadata?.dimensions?.height
-  return width && height ? width / height : undefined
-})
 </script>
 
 <style scoped>

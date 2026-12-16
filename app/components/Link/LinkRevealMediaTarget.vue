@@ -6,59 +6,68 @@
     :class="{ 'media-target--zoom': typeof to !== 'string' && to.query?.zoom }"
     :aria-label="ariaLabel"
     :style="
-      palette
+      metadata?.palette
         ? {
             '--background-color':
-              palette?.lightMuted?.background || 'var(--background-color)',
+              metadata?.palette?.lightMuted?.background ||
+              'var(--background-color)',
             '--color-text':
-              palette?.lightMuted?.foreground || 'var(--color-text)',
+              metadata?.palette?.lightMuted?.foreground || 'var(--color-text)',
           }
         : {}
     "
     @mousemove="handleMouseMove"
   >
     <span ref="label" aria-hidden="true" class="media-target__label">
-      <span class="media-target__palette">
+      <span
+        class="media-target__palette"
+        :style="{ '--aspect-ratio': metadata?.dimensions?.aspectRatio }"
+      >
         <span
           class="media-target__palette-swatch"
           :style="{
             backgroundColor:
-              palette?.vibrant?.background || 'var(--background-color)',
+              metadata?.palette?.vibrant?.background ||
+              'var(--background-color)',
           }"
         ></span>
         <span
           class="media-target__palette-swatch"
           :style="{
             backgroundColor:
-              palette?.lightVibrant?.background || 'var(--background-color)',
+              metadata?.palette?.lightVibrant?.background ||
+              'var(--background-color)',
           }"
         ></span>
         <span
           class="media-target__palette-swatch"
           :style="{
             backgroundColor:
-              palette?.darkVibrant?.background || 'var(--background-color)',
+              metadata?.palette?.darkVibrant?.background ||
+              'var(--background-color)',
           }"
         ></span>
         <span
           class="media-target__palette-swatch"
           :style="{
             backgroundColor:
-              palette?.muted?.background || 'var(--background-color)',
+              metadata?.palette?.muted?.background || 'var(--background-color)',
           }"
         ></span>
         <span
           class="media-target__palette-swatch"
           :style="{
             backgroundColor:
-              palette?.darkMuted?.background || 'var(--background-color)',
+              metadata?.palette?.darkMuted?.background ||
+              'var(--background-color)',
           }"
         ></span>
         <span
           class="media-target__palette-swatch"
           :style="{
             backgroundColor:
-              palette?.dominant?.background || 'var(--background-color)',
+              metadata?.palette?.dominant?.background ||
+              'var(--background-color)',
           }"
         ></span>
       </span>
@@ -75,10 +84,9 @@ import type { RouteLocationRaw } from 'vue-router'
 const props = defineProps<{
   to: RouteLocationRaw
   ariaLabel: string
-  palette?: SanityImagePalette
+  metadata?: ImageMetadataFields | null
 }>()
 
-const link = ref<HTMLElement | null>(null)
 const label = ref<HTMLElement | null>(null)
 
 const handleMouseMove = (event: MouseEvent) => {
@@ -105,21 +113,29 @@ const handleMouseMove = (event: MouseEvent) => {
   }
 }
 .media-target__label {
-  display: inline-flex;
   position: absolute;
   bottom: 0;
   left: 0;
   background-color: var(--background-color);
   display: none;
-  min-height: 1em;
+  min-height: calc(1em * var(--line-height-main));
   .media-target:hover & {
-    display: inline-flex;
+    display: block;
   }
 }
 .media-target__palette {
-  display: flex;
+  position: absolute;
+  top: 0;
+  right: 100%;
+  display: inline-flex;
   flex-wrap: wrap;
-  width: 1em;
+  height: 100%;
+  width: auto;
+  aspect-ratio: var(--aspect-ratio);
+
+  .media-target--zoom & {
+    box-shadow: 0.4em 0.4em 0.4em var(--background-color);
+  }
 }
 .media-target__palette-swatch {
   display: block;
@@ -127,6 +143,11 @@ const handleMouseMove = (event: MouseEvent) => {
   flex: 1 1 50%;
 }
 .media-target__label-text {
+  display: inline-block;
   padding: 0 0.25em;
+  color: var(--color-text);
+  .media-target--zoom & {
+    display: none;
+  }
 }
 </style>

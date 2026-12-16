@@ -7,8 +7,8 @@
         <template #interaction>
           <LinkRevealMediaTarget
             :to="{ query: { zoom: work.media?.[0]?.asset?._id || '' } }"
-            :ariaLabel="`${work.title} details`"
-            :palette="work.media?.[0]?.asset?.metadata?.palette || undefined"
+            :metadata="work.media?.[0]?.asset?.metadata"
+            ariaLabel="Zoom"
           />
         </template>
         <template #customCaption>
@@ -53,7 +53,15 @@
         v-for="(media, index) in work.media?.slice(1)"
         :key="media._key"
         :image="media"
-      />
+      >
+        <template #interaction>
+          <LinkRevealMediaTarget
+            :to="{ query: { zoom: media?.asset?._id || '' } }"
+            :metadata="media?.asset?.metadata"
+            ariaLabel="Zoom"
+          />
+        </template>
+      </BaseFigure>
     </ViewBody>
   </div>
 </template>

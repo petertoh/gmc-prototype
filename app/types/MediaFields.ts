@@ -5,14 +5,7 @@ export interface MediaFields {
   asset?: {
     _id: string
     url: string
-    metadata: {
-      dimensions: {
-        width: number
-        height: number
-      } | null
-      lqip: string | null
-      palette: SanityImagePalette | null
-    } | null
+    metadata?: ImageMetadataFields | null
   } | null
   caption?: Description | null
 }

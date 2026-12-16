@@ -20,7 +20,7 @@
             <LinkRevealMediaTarget
               :to="url"
               :ariaLabel="`${project.title} details`"
-              :palette="image?.asset?.metadata?.palette || undefined"
+              :metadata="image?.asset?.metadata"
               >{{ project.title }}
             </LinkRevealMediaTarget>
           </template>
@@ -41,16 +41,23 @@ const props = defineProps<{
   project: NonNullable<NonNullable<CategoryQueryResult>['projects']>[number]
 }>()
 
-const url = computed(
-  () =>
-    `/works/${useRoute().params.categorySlug || props.project?.category?.[0]?.slug || 'all'}/${props.project.slug}`,
-)
+const url = computed(() => {
+  const categories =
+    'category' in props.project
+      ? (props.project.category as
+          { slug?: string | null }[] | null | undefined)
+      : undefined
+  return `/works/${useRoute().params.categorySlug || categories?.[0]?.slug || 'all'}/${props.project.slug}`
+})
 
 const image = computed(() => {
   if (props.project.media?.asset) {
     return props.project.media
   }
-  const workWithMedia = props.project.works?.find((w) => w.media?.asset)
+  const workWithMedia =
+    'works' in props.project
+      ? props.project.works?.find((w) => w.media?.asset)
+      : undefined
   return workWithMedia?.media
 })
 </script>

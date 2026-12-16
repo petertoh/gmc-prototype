@@ -4,9 +4,11 @@ export const mediaFields = `
     _id,
     url,
     metadata{
+      _type,
       dimensions{
         width,
-        height
+        height,
+        aspectRatio
       },
       lqip,
       palette
