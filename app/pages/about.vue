@@ -1,7 +1,9 @@
 <template>
-  <div>
-    <h1>{{ data?.title }}</h1>
-  </div>
+  <ViewPage>
+    <template #section-2>
+      <ViewAbout :about="data" />
+    </template>
+  </ViewPage>
 </template>
 
 <script lang="ts" setup>

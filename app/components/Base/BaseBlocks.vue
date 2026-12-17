@@ -23,8 +23,15 @@ const components = {
 
 <style>
 .blocks {
+  h2,
+  h3 {
+    margin: 1em 0 0;
+    padding-left: calc(var(--width-gutter) - var(--width-gutter-small));
+  }
   p {
-    &:first-child {
+    &:first-child,
+    h2 + &,
+    h3 + & {
       margin-top: 0;
     }
     &:last-child {
