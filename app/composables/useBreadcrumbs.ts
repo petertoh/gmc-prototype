@@ -35,9 +35,7 @@ export default function () {
         link = { path: '/' }
         break
       case 'home':
-        label =
-          siteSettings?.navigation?.find((item) => item._type === 'homePage')
-            ?.title || 'Home'
+        label = 'Home'
         link = { path: '/home' }
         break
       case 'biography':
@@ -97,14 +95,16 @@ export default function () {
         break
       }
       case 'related-publications-publicationSlug': {
-        const publicationTitle =
-          projectsNetwork?.publications?.find(
-            (publication) =>
-              publication.slug === newRouteObj.params.publicationSlug,
-          )?.title ?? ''
+        const publication = projectsNetwork?.publications?.find(
+          (pub) => pub.slug === newRouteObj.params.publicationSlug,
+        )
+        const publicationTitle = publication?.title ?? ''
+        const relatedPath = publication?.isImpossibleProject
+          ? 'impossible-projects'
+          : 'related'
         label = 'Publication: ' + publicationTitle
         link = {
-          path: `/related/publications/${newRouteObj.params.publicationSlug}`,
+          path: `/${relatedPath}/publications/${newRouteObj.params.publicationSlug}`,
         }
         break
       }
@@ -112,6 +112,9 @@ export default function () {
         const event = projectsNetwork?.events?.find(
           (event) => event.slug === newRouteObj.params.eventSlug,
         )
+        const relatedPath = event?.isImpossibleProject
+          ? 'impossible-projects'
+          : 'related'
         const eventType = event?.eventType ?? ''
         label =
           eventType.charAt(0).toUpperCase() +
@@ -119,7 +122,7 @@ export default function () {
           ': ' +
           (event?.title || '')
         link = {
-          path: `/related/events/${newRouteObj.params.eventSlug}`,
+          path: `/${relatedPath}/events/${newRouteObj.params.eventSlug}`,
         }
         break
       }
@@ -127,9 +130,12 @@ export default function () {
         const work = projectsNetwork?.thirdPartyWorks?.find(
           (work) => work.slug === newRouteObj.params.workSlug,
         )
+        const relatedPath = work?.isImpossibleProject
+          ? 'impossible-projects'
+          : 'related'
         label = (work?.artist?.[0]?.name || '') + ': ' + (work?.title ?? '')
         link = {
-          path: `/related/works/${newRouteObj.params.workSlug}`,
+          path: `/${relatedPath}/works/${newRouteObj.params.workSlug}`,
         }
         break
       }

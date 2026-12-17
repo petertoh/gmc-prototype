@@ -32,7 +32,10 @@ const props = defineProps<{
   }
 }
 .listing-item-title--impossible {
-  background-color: var(--background-color-impossible);
+  /* text-shadow: 0 0 4px var(--background-color-node-impossible); */
+  a {
+    background-color: var(--background-color-impossible);
+  }
   a:hover {
     color: var(--color-link);
   }

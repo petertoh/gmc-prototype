@@ -1,12 +1,19 @@
 <template>
   <h1 class="view-page-title t-heading">
-    <BaseNode :node-type="type" :hide-tag="true"><slot /></BaseNode>
+    <BaseNode
+      :node-type="type"
+      :is-impossible-project="isImpossibleProject"
+      :hide-tag="true"
+      :is-page-title="true"
+      ><slot
+    /></BaseNode>
   </h1>
 </template>
 
 <script lang="ts" setup>
 defineProps<{
   type: string
+  isImpossibleProject?: boolean
 }>()
 </script>
 

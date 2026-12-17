@@ -6,7 +6,9 @@
   >
     <BaseListingItemTitle
       :to="
-        event.isImpossibleProject ? `/related/events/${event.slug}` : event.link
+        event.isImpossibleProject
+          ? `/impossible-projects/events/${event.slug}`
+          : event.link
       "
       :is-impossible="event.isImpossibleProject"
     >
@@ -20,8 +22,7 @@
     </BaseListingItemParagraph>
 
     <BaseListingItemParagraph v-if="event.venue">
-      <BaseHoverLabel hoverText="Venue">
-        {{ event.venue.name }} </BaseHoverLabel
+      <BaseHoverLabel hoverText="Venue"> {{ event.venue.name }} </BaseHoverLabel
       ><br />
       <BaseHoverLabel hoverText="Location">
         {{ event.venue.location }}

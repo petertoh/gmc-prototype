@@ -18,9 +18,15 @@ export const useUseRelatedNodes = ({
     return value.charAt(0).toUpperCase() + value.slice(1)
   })
 
-  const url = computed(
-    () =>
-      `/related/${work._type === 'thirdPartyWork' ? 'works' : `${work._type}s`}/${work.slug}`,
-  )
+  const url = computed(() => {
+    const relatedPath =
+      'isImpossibleProject' in work && work.isImpossibleProject
+        ? 'impossible-projects'
+        : 'related'
+    return (
+      `/` +
+      `${relatedPath}/${work._type === 'thirdPartyWork' ? 'works' : `${work._type}s`}/${work.slug}`
+    )
+  })
   return { tag, url }
 }

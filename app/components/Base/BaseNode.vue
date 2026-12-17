@@ -1,34 +1,11 @@
 <template>
-  <NuxtLink
-    v-if="link"
-    :to="link.to"
-    class="node"
-    :class="[
-      `node--${nodeType}`,
-      {
-        't-label': !['category', 'project', 'work'].includes(nodeType),
-        'node--impossible': isImpossibleProject,
-        'node--transparent': transparent,
-      },
-    ]"
-  >
+  <NuxtLink v-if="link" :to="link.to" class="node" :class="nodeClasses">
     <span v-if="formattedNodeType && !hideTag" class="node__tag"
       >{{ formattedNodeType }}:
     </span>
     <slot />
   </NuxtLink>
-  <span
-    v-else
-    class="node"
-    :class="[
-      `node--${nodeType}`,
-      {
-        't-label': !['category', 'project', 'work'].includes(nodeType),
-        'node--impossible': isImpossibleProject,
-        'node--transparent': transparent,
-      },
-    ]"
-  >
+  <span v-else class="node" :class="nodeClasses">
     <span v-if="formattedNodeType && !hideTag" class="node__tag"
       >{{ formattedNodeType }}:
     </span>
@@ -44,7 +21,18 @@ const props = defineProps<{
   tag?: string
   hideTag?: boolean
   transparent?: boolean
+  isPageTitle?: boolean
 }>()
+
+const nodeClasses = computed(() => [
+  `node--${props.nodeType}`,
+  {
+    't-label': !['category', 'project', 'work'].includes(props.nodeType),
+    'node--impossible': props.isImpossibleProject,
+    'node--transparent': props.transparent,
+    'node--page-title': props.isPageTitle,
+  },
+])
 
 const formattedNodeType = computed(() => {
   if (props.nodeType === 'year') return ''
@@ -118,6 +106,16 @@ const formattedNodeType = computed(() => {
     background-color: transparent;
     border-color: transparent;
     color: inherit;
+  }
+}
+.node--page-title {
+  border-color: currentColor;
+  &.node--impossible {
+    border-color: currentColor;
+  }
+  &:hover {
+    border-color: currentColor;
+    color: currentColor;
   }
 }
 </style>

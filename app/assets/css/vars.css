@@ -6,11 +6,13 @@
   --font-family-medium: "bell-centennial-std-name-num", "ABC Diatype Variable", sans-serif;
   --font-family-caption: "bell-centennial-std-address", "ABC Diatype Variable", sans-serif;
 
-  --line-height-main: 1.375;
+  --line-height-main: 1.28;
   
   --background-color: #ffffff;
-  --background-color-muted: #ececec;
-  --background-color-impossible: #ffe6de;
+  --background-color-muted: #F2F0F0;
+  --background-color-muted-impossible: #ECE1CF;
+  --background-color-impossible: #F9EFDC;
+  --background-color-node-impossible: #F9DFAD;
 
   --color-text-muted: #ababab;
   --color-text: #000000;
@@ -19,7 +21,7 @@
   --width-gutter: 2rem;
   --width-gutter-small: 6px;
 
-  --spacing-view-item: 1.25rem;
+  --spacing-view-item: 2rem;
 
   --transition-duration-page: 0.4s;
 }

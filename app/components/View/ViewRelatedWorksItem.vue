@@ -1,7 +1,11 @@
 <template>
   <BaseListingItem v-if="work" :label="label" tag="Work">
     <BaseListingItemTitle
-      :to="work.isImpossibleProject ? `/related/works/${work.slug}` : work.link"
+      :to="
+        work.isImpossibleProject
+          ? `/impossible-projects/works/${work.slug}`
+          : work.link
+      "
       :is-impossible="work.isImpossibleProject"
     >
       {{ work.title }}

@@ -1,7 +1,11 @@
 <template>
   <BaseProject v-if="publication">
     <ViewTitle component="div">Related Project</ViewTitle>
-    <ViewPageTitle type="project">{{ publication?.title }}</ViewPageTitle>
+    <ViewPageTitle
+      type="publication"
+      :is-impossible-project="publication.isImpossibleProject || false"
+      >{{ publication?.title }}</ViewPageTitle
+    >
 
     <BaseProjectDetails
       :dates="publication?.dates || undefined"

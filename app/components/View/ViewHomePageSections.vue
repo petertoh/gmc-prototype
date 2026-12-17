@@ -6,11 +6,7 @@
       class="homepage-sections__section"
     >
       <ViewTitle>
-        <NuxtLink
-          :to="`/${section?.section?.slug || ''}`"
-          class="homepage-sections__section-heading-link t-heading"
-        >
-          <span class="homepage-sections__section-heading-tag">Page: </span>
+        <NuxtLink :to="`/${section?.section?.slug || ''}`" class="t-heading">
           {{ section.heading || section?.section?.title }}
         </NuxtLink>
       </ViewTitle>
@@ -65,17 +61,9 @@ const props = defineProps<{
 .homepage-sections__media {
   display: flex;
   gap: var(--width-gutter-small);
-  margin-top: var(--width-gutter);
-}
-.homepage-sections__section-heading-tag {
-  display: none;
-  .homepage-sections__section-heading-link:hover & {
-    display: inline;
-    opacity: 0.4;
-  }
 }
 .homepage-sections__section-description-container {
-  margin: 0;
+  margin: 0 0 1em;
 }
 .homepage-sections__section-description-link {
   display: none;

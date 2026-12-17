@@ -1,9 +1,14 @@
 <template>
-  <BaseListingItem v-if="publication" :label="label" tag="Publication">
+  <BaseListingItem
+    v-if="publication"
+    :label="label"
+    tag="Publication"
+    :is-impossible="publication.isImpossibleProject"
+  >
     <BaseListingItemTitle
       :to="
         publication.isImpossibleProject
-          ? `/related/publications/${publication.slug}`
+          ? `/impossible-projects/publications/${publication.slug}`
           : publication.link
       "
       :is-impossible="publication.isImpossibleProject"

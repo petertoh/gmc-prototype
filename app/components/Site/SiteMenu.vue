@@ -10,8 +10,9 @@
       v-show="isOpen || index === 0"
       :to="`/${item.slug}`"
       class="site-menu__link t-heading"
-      >{{ item.title }}</NuxtLink
     >
+      <BaseMenuItemLabel>{{ item.title }}</BaseMenuItemLabel>
+    </NuxtLink>
   </nav>
 </template>
 
@@ -29,7 +30,7 @@ watch(route, () => {
 
 <style scoped>
 .site-menu {
-  padding: var(--width-gutter-small) var(--width-gutter);
+  padding: 0 var(--width-gutter);
   display: flex;
   gap: 2rem;
 }

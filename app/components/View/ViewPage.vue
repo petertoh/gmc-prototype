@@ -26,6 +26,7 @@
 }
 .page-view__section {
   max-width: 1000px;
+  /* padding-top: var(--spacing-view-item); */
 }
 .page-view__section:first-of-type {
   border-right: 1px solid;

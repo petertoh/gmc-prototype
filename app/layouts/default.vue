@@ -1,5 +1,12 @@
 <template>
-  <div class="layout">
+  <div
+    class="layout"
+    :class="{
+      'layout--impossible': String($route.name).includes(
+        'impossible-projects-',
+      ),
+    }"
+  >
     <header class="layout__header">
       <SiteBreadcrumbs />
       <SiteMenu />
@@ -20,24 +27,27 @@
   </div>
 </template>
 
-<script setup lang="ts">
-// const isExplore = computed(() => useRoute().query?.explorePath)
-</script>
-
 <style scoped>
 .layout {
   display: flex;
   flex-direction: column;
   min-height: 100lvh;
   padding: 0 var(--width-gutter);
+  background-color: var(--background-color);
+
+  &.layout--impossible {
+    --background-color: var(--background-color-impossible);
+    --background-color-muted: var(--background-color-muted-impossible);
+  }
 }
 
 .layout__header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: #ffffffa6;
-  backdrop-filter: blur(8px);
+  /* background-color: var(--background-color); */
+  /* backdrop-filter: blur(8px); */
+  /* border-bottom: 1px solid; */
 }
 
 .layout__explore {
@@ -52,6 +62,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 3fr;
+  padding-top: var(--spacing-view-item);
 }
 
 .layout__column {

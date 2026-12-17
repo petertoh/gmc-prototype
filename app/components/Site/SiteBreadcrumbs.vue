@@ -1,5 +1,5 @@
 <template>
-  <div class="site-breadcrumbs" :class="{ 'site-breadcrumbs--open': isOpen }">
+  <div class="site-breadcrumbs">
     <div class="site-breadcrumbs__toolbar">
       <nav class="site-breadcrumbs__nav">
         <ClientOnly>
@@ -18,9 +18,10 @@
                 v-if="breadcrumb.label"
                 :to="breadcrumb.link"
                 class="site-breadcrumbs__breadcrumb t-breadcrumb"
-                >{{ breadcrumb.label }}</NuxtLink
               >
-              <span class="site-breadcrumbs__separator">•</span>
+                <BaseMenuItemLabel>{{ breadcrumb.label }}</BaseMenuItemLabel>
+              </NuxtLink>
+              <span class="site-breadcrumbs__separator">▪</span>
             </template>
           </template>
         </ClientOnly>
@@ -29,25 +30,53 @@
         <NuxtLink
           :to="{ path: '/' }"
           class="site-breadcrumbs__breadcrumb t-breadcrumb"
-          >Explore</NuxtLink
+          ><BaseMenuItemLabel> Explore</BaseMenuItemLabel></NuxtLink
         >
       </nav>
 
       <template v-if="breadcrumbs?.length > 1">
-        <h2 class="site-breadcrumbs__dropdown-title">Path History</h2>
+        <h2 class="site-breadcrumbs__dropdown-title t-breadcrumb">
+          <BaseMenuItemLabel>Path History</BaseMenuItemLabel>
+        </h2>
 
-        <button class="site-breadcrumbs__toggle" @click="isOpen = !isOpen">
-          <span v-if="!isOpen" class="visually-hidden">Path History</span>
-          <span v-else class="visually-hidden">Close history</span>
+        <button
+          class="site-breadcrumbs__toggle"
+          command="show-modal"
+          commandfor="history"
+        >
+          <span class="visually-hidden">Path History</span>
           <span aria-hidden="true" class="site-breadcrumbs__toggle-icon" />
         </button>
       </template>
     </div>
 
     <ClientOnly>
-      <div ref="dropdown" class="site-breadcrumbs__dropdown" v-show="isOpen">
-        <SiteHistory />
-      </div>
+      <dialog id="history" class="site-breadcrumbs__dropdown-dialog">
+        <div class="site-breadcrumbs__dropdown-dialog-contents">
+          <div class="site-breadcrumbs__toolbar">
+            <template v-if="breadcrumbs?.length > 1">
+              <h2 class="site-breadcrumbs__dropdown-title t-breadcrumb">
+                <BaseMenuItemLabel>Path History</BaseMenuItemLabel>
+              </h2>
+
+              <button
+                class="site-breadcrumbs__toggle"
+                commandfor="history"
+                command="close"
+              >
+                <span class="visually-hidden">Close history</span>
+                <span
+                  aria-hidden="true"
+                  class="site-breadcrumbs__toggle-icon"
+                />
+              </button>
+            </template>
+          </div>
+          <div ref="dropdown" class="site-breadcrumbs__dropdown">
+            <SiteHistory />
+          </div>
+        </div>
+      </dialog>
     </ClientOnly>
   </div>
 </template>
@@ -82,8 +111,6 @@ watch(
   { immediate: true },
 )
 
-const isOpen = ref(false)
-
 // Drag to scroll the history dropdown with a mouse
 const dropdown = ref<HTMLElement | null>(null)
 const { scrollTo } = useDragScroll(dropdown)
@@ -93,7 +120,12 @@ const { scrollTo } = useDragScroll(dropdown)
 watch(
   () => breadcrumbs.value.length,
   async () => {
-    if (await scrollTo({ left: 0 })) isOpen.value = false
+    if (await scrollTo({ left: 0 })) {
+      const dialog: HTMLDialogElement | null = document.getElementById(
+        'history',
+      ) as HTMLDialogElement | null
+      dialog?.close()
+    }
   },
 )
 </script>
@@ -107,7 +139,7 @@ watch(
   max-height: 100dvh;
 
   &:has(.site-breadcrumbs__toggle:hover),
-  &.site-breadcrumbs--open {
+  &:has(.site-breadcrumbs__dropdown-dialog[open]) {
     color: var(--background-color);
     background-color: var(--color-link);
   }
@@ -125,7 +157,7 @@ watch(
   gap: 0.5em;
   overflow-x: auto;
   flex: 1;
-  padding: var(--width-gutter-small) var(--width-gutter);
+  padding: 0 var(--width-gutter);
 
   /* hide scrollbar */
   scrollbar-width: none; /* For Firefox */
@@ -153,12 +185,7 @@ watch(
     display: none;
   }
 
-  .site-breadcrumbs:has(.site-breadcrumbs__toggle:hover) &,
-  .site-breadcrumbs--open & {
-    visibility: hidden;
-  }
-
-  .site-breadcrumbs--open & {
+  .site-breadcrumbs:has(.site-breadcrumbs__toggle:hover) & {
     visibility: hidden;
   }
 }
@@ -166,9 +193,7 @@ watch(
 .site-breadcrumbs__breadcrumb {
   white-space: nowrap;
   color: var(--color-text-muted);
-  &:first-of-type {
-    color: var(--color-text);
-  }
+  display: inline-block;
   &:hover {
     color: var(--color-link);
   }
@@ -189,7 +214,11 @@ watch(
   border-radius: 0;
   background-color: transparent;
   cursor: pointer;
-  color: inherit;
+  color: var(--color-link);
+  &:hover,
+  .site-breadcrumbs__dropdown-dialog & {
+    color: var(--background-color);
+  }
   &:focus {
     outline: none;
   }
@@ -213,13 +242,35 @@ watch(
     transform: translateX(-50%);
   }
 
-  .site-breadcrumbs--open & {
+  .site-breadcrumbs__dropdown-dialog[open] & {
     background-color: currentColor;
   }
 }
 
+.site-breadcrumbs__dropdown-dialog {
+  position: fixed;
+  top: 0;
+  left: var(--width-gutter);
+  max-height: 100dvh;
+  width: 100%;
+  max-width: calc(100% - var(--width-gutter) * 2);
+  padding: 0;
+  border: none;
+  margin: 0;
+  &::backdrop {
+    background-color: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(4px);
+  }
+}
+.site-breadcrumbs__dropdown-dialog-contents {
+  color: var(--background-color);
+  background-color: var(--color-link);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 .site-breadcrumbs__dropdown {
-  max-width: 100%;
+  width: 100%;
   padding: var(--width-gutter) 80vw var(--width-gutter) var(--width-gutter);
   overflow: auto;
   cursor: grab;
@@ -238,12 +289,17 @@ watch(
   position: absolute;
   top: 0;
   left: 0;
-  padding: var(--width-gutter-small) var(--width-gutter);
+  padding: 0 var(--width-gutter);
   margin: 0;
   display: none;
 
-  .site-breadcrumbs:has(.site-breadcrumbs__toggle:hover) &,
-  .site-breadcrumbs--open & {
+  .site-breadcrumbs:has(.site-breadcrumbs__toggle:hover) & {
+    display: block;
+  }
+
+  .site-breadcrumbs__dropdown-dialog & {
+    position: relative;
+    flex: 1;
     display: block;
   }
 }

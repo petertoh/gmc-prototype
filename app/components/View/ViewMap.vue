@@ -1,8 +1,12 @@
 <template>
   <div class="map-view">
-    <ViewTitle v-if="$route.name === 'index'">{{ page?.title }}</ViewTitle>
+    <ViewTitle v-if="$route.name === 'home'">
+      <NuxtLink to="/works" class="t-heading">
+        {{ page?.title }}
+      </NuxtLink>
+    </ViewTitle>
 
-    <ViewBody v-if="$route.name === 'index' && page?.description">
+    <ViewBody v-if="$route.name === 'home' && page?.description">
       <BaseBlocks :blocks="page.description" />
     </ViewBody>
 
@@ -11,7 +15,7 @@
       <!-- <ProjectsConstellation /> -->
     </div>
 
-    <ViewBody v-if="$route.name === 'index' && page?.categories?.length">
+    <ViewBody v-if="$route.name === 'home' && page?.categories?.length">
       <ul class="map-view__categories">
         <li
           v-for="category in page.categories"
@@ -35,13 +39,14 @@ defineProps<{
 .map-view {
   flex: 1;
   position: relative;
+  /* padding-top: var(--spacing-view-item); */
 }
 
 .map-view__constellation {
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  padding: var(--width-gutter);
+  padding: var(--width-gutter-small);
   display: flex;
   align-items: center;
   justify-content: center;

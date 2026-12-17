@@ -16,6 +16,10 @@ defineProps<{
 .hover-label__hover {
   display: none;
   color: var(--color-text-muted);
+  a & {
+    color: var(--color-link);
+    opacity: 0.4;
+  }
 }
 
 .hover-label:hover .hover-label__hover {
