@@ -50,20 +50,39 @@ const formattedNodeType = computed(() => {
   /* text-wrap: balance; */
   border: 1px solid;
   /* margin: 0.25em; */
-  &:hover,
+  /* &:is(a):hover,
   .node-selected & {
     background-color: var(--color-link);
     color: white;
     border-color: var(--color-link);
-  }
+  } */
 }
 .node--category {
-  background-color: black;
-  border-color: black;
-  color: white;
+  background-color: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--background-color);
+  &:is(a) {
+    background-color: var(--color-link);
+    border-color: var(--color-link);
+    color: white;
+    &:hover {
+      background-color: var(--color-text);
+      border-color: var(--color-text);
+      color: var(--background-color);
+    }
+  }
 }
 .node--project {
   background-color: var(--background-color);
+  &:is(a) {
+    border-color: var(--color-link);
+    color: var(--color-link);
+    &:hover {
+      background-color: var(--background-color);
+      border-color: var(--color-text);
+      color: var(--color-text);
+    }
+  }
 }
 .node--work {
   color: inherit;
@@ -109,13 +128,9 @@ const formattedNodeType = computed(() => {
   }
 }
 .node--page-title {
-  border-color: currentColor;
+  /* border-color: currentColor; */
   &.node--impossible {
     border-color: currentColor;
-  }
-  &:hover {
-    border-color: currentColor;
-    color: currentColor;
   }
 }
 </style>

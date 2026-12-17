@@ -1,12 +1,12 @@
 <template>
   <ViewPage>
-    <template #section-1>
+    <!-- <template #section-1>
       <ViewRelated
         :events="relatedEvents"
         :publications="relatedPublications"
         :works="relatedWorks"
       />
-    </template>
+    </template> -->
 
     <template #section-2>
       <ViewWork :work="work" />
@@ -24,17 +24,17 @@ const { data: work } = await useSanityQuery<WorkPageQueryResult>(
   },
 )
 
-const allRelated = computed(() => [
-  ...(work.value?.project?.map((p) => p.related).flat() || []),
-  ...(work.value?.related || []),
-])
-const relatedEvents = computed(
-  () => allRelated.value.filter((e) => e._type === 'event') || [],
-)
-const relatedPublications = computed(
-  () => allRelated.value.filter((e) => e._type === 'publication') || [],
-)
-const relatedWorks = computed(
-  () => allRelated.value.filter((e) => e._type === 'thirdPartyWork') || [],
-)
+// const allRelated = computed(() => [
+//   ...(work.value?.project?.map((p) => p.related).flat() || []),
+//   ...(work.value?.related || []),
+// ])
+// const relatedEvents = computed(
+//   () => allRelated.value.filter((e) => e._type === 'event') || [],
+// )
+// const relatedPublications = computed(
+//   () => allRelated.value.filter((e) => e._type === 'publication') || [],
+// )
+// const relatedWorks = computed(
+//   () => allRelated.value.filter((e) => e._type === 'thirdPartyWork') || [],
+// )
 </script>

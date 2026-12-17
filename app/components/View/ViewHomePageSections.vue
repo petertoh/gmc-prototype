@@ -11,18 +11,12 @@
         </NuxtLink>
       </ViewTitle>
       <ViewBody>
-        <p
+        <BaseShortDescription
           v-if="section?.section?.shortDescription"
-          class="homepage-sections__section-description-container"
+          :to="`/${section?.section?.slug || ''}`"
         >
           {{ section.section.shortDescription }}
-          <NuxtLink
-            :to="`/${section?.section?.slug || ''}`"
-            class="homepage-sections__section-description-link"
-          >
-            Continue reading
-          </NuxtLink>
-        </p>
+        </BaseShortDescription>
 
         <div class="homepage-sections__media">
           <BaseFigure
@@ -61,21 +55,6 @@ const props = defineProps<{
 .homepage-sections__media {
   display: flex;
   gap: var(--width-gutter-small);
-}
-.homepage-sections__section-description-container {
-  margin: 0 0 1em;
-}
-.homepage-sections__section-description-link {
-  display: none;
-  color: inherit;
-  opacity: 0.4;
-  .homepage-sections__section-description-container:hover & {
-    display: inline;
-  }
-  &:hover {
-    opacity: 1;
-    color: var(--color-link);
-  }
 }
 .homepage-sections__media-interaction-link {
   display: block;

@@ -8,12 +8,19 @@
         node-type="project"
         :hide-tag="true"
       >
-        <span class="project-card__tag" aria-hidden="true">Project: </span
-        >{{ project.title }}
+        <BaseHoverLabel hover-text="Project:">
+          {{ project.title }}
+        </BaseHoverLabel>
       </BaseNode>
     </h3>
 
     <ViewBody>
+      <BaseBlocks v-if="project.shortDescription">
+        <BaseShortDescription :to="url">{{
+          project.shortDescription
+        }}</BaseShortDescription>
+      </BaseBlocks>
+
       <div class="project-card__media">
         <BaseFigure v-if="image" :image="image" hide-caption>
           <template #interaction>
@@ -21,7 +28,7 @@
               :to="url"
               :ariaLabel="`${project.title} details`"
               :metadata="image?.asset?.metadata"
-              >{{ project.title }}
+              >{{ project.title }} ({{ project.worksCount || 0 }} works)
             </LinkRevealMediaTarget>
           </template>
         </BaseFigure>
@@ -71,19 +78,11 @@ const image = computed(() => {
 }
 
 .project-card__title {
-  margin: 0 auto;
-}
-
-.project-card__tag {
-  display: none;
-  .project-card:has(.project-card__link:hover) &,
-  .node:hover & {
-    display: inline;
-    opacity: 0.4;
-  }
+  margin: 1rem auto;
 }
 
 .project-card__media {
+  margin-top: 1rem;
   &:has(.placeholder) {
     width: 100%;
     height: auto;

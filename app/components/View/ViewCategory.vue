@@ -13,7 +13,7 @@
     </ViewBody>
 
     <ViewSection class="category__projects-section">
-      <h2 class="visually-hidden">Projects</h2>
+      <ViewTitle>Projects</ViewTitle>
 
       <div v-if="category?.projects?.length" class="category__projects">
         <CardProject

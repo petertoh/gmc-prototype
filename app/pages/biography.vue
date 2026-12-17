@@ -1,6 +1,6 @@
 <template>
   <ViewPage>
-    <template #section-1>
+    <template #section-2>
       <ViewBiography :biography="biography" />
     </template>
   </ViewPage>

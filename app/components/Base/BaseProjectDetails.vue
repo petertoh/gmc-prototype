@@ -1,18 +1,26 @@
 <template>
   <div class="project-details">
-    <div class="project-details__detail t-heading">
-      <span>Year: </span>
+    <div class="project-details__detail">
+      <span class="t-heading">Year: </span>
       <span class="project-details__detail-value"
         ><BaseDate :date="dates || undefined"
       /></span>
     </div>
+
     <div
       v-for="detail in details"
       :key="detail.label"
-      class="project-details__detail t-heading"
+      class="project-details__detail"
     >
-      <span>{{ detail.label }}: </span>
-      <span class="project-details__detail-value">
+      <span class="t-heading">{{ detail.label }}: </span>
+      <NuxtLink
+        v-if="detail.to"
+        :to="detail.to"
+        class="project-details__detail-value"
+      >
+        {{ detail.value }}
+      </NuxtLink>
+      <span v-else class="project-details__detail-value">
         {{ detail.value }}
       </span>
     </div>
@@ -28,7 +36,7 @@ const props = defineProps({
     default: null,
   },
   details: {
-    type: Array as PropType<{ label: string; value: string }[]>,
+    type: Array as PropType<{ label: string; value: string; to?: string }[]>,
     default: () => [],
   },
 })
@@ -36,13 +44,13 @@ const props = defineProps({
 
 <style scoped>
 .project-details {
-  margin-bottom: 2em;
+  margin-bottom: var(--spacing-view-item);
 }
 .project-details__detail {
+  display: grid;
+  grid-template-columns: 7rem auto;
+  gap: 1rem;
   padding-left: var(--width-gutter);
   margin: 0;
-}
-.project-details__detail-value {
-  opacity: 0.4;
 }
 </style>

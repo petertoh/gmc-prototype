@@ -1,12 +1,39 @@
 <template>
   <div class="map-view">
-    <ViewTitle v-if="$route.name === 'home'">
-      <NuxtLink to="/works" class="t-heading">
+    <ViewTitle>
+      <NuxtLink v-if="$route.name !== 'works'" to="/works" class="t-heading">
         {{ page?.title }}
       </NuxtLink>
+      <span v-else class="t-heading">{{ page?.title }}</span>
+
+      <template
+        v-if="String($route.name).includes('works-categorySlug-projectSlug')"
+      >
+        <NuxtLink
+          :to="`/works/${$route.params.categorySlug}`"
+          class="t-heading"
+        >
+          / Category
+        </NuxtLink>
+      </template>
+
+      <template
+        v-if="$route.name === 'works-categorySlug-projectSlug-workSlug'"
+      >
+        <NuxtLink
+          :to="`/works/${$route.params.categorySlug}/${$route.params.projectSlug}`"
+          class="t-heading"
+        >
+          / Project
+        </NuxtLink>
+      </template>
     </ViewTitle>
 
-    <ViewBody v-if="$route.name === 'home' && page?.description">
+    <ViewBody
+      v-if="
+        ['home', 'works'].includes(String($route.name)) && page?.description
+      "
+    >
       <BaseBlocks :blocks="page.description" />
     </ViewBody>
 
@@ -46,7 +73,8 @@ defineProps<{
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  padding: var(--width-gutter-small);
+  padding: 0 var(--width-gutter-small);
+  margin-top: var(--spacing-view-item);
   display: flex;
   align-items: center;
   justify-content: center;

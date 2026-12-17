@@ -33,6 +33,7 @@ export const workCardFields = `
   title,
   "slug": slug.current,
   dates{${datesFields}},
+  shortDescription,
   media[_type == "imageWithCaption"][0..2]{${mediaFields}}
 `
 

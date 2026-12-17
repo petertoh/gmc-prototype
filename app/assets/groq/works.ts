@@ -23,8 +23,9 @@ export const worksPageQuery = defineQuery(`
       _id,
       name,
       "slug": slug.current,
-      description,
-      image{${mediaFields}}
+      shortDescription,
+      image{${mediaFields}},
+      "projectsCount": count(*[_type == "project" && references(^._id)])
     }
   }
 `)

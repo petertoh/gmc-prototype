@@ -40,6 +40,6 @@ a,
 
 .t-caption {
   font-family: var(--font-family-caption);
-  /* font-size: 0.85rem; */
+  font-size: var(--font-size-caption);
   font-weight: 400;
 }

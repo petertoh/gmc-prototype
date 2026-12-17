@@ -1,6 +1,7 @@
 <template>
   <div class="blocks">
-    <SanityContent :value="blocks" :components="components" />
+    <SanityContent v-if="blocks" :value="blocks" :components="components" />
+    <slot v-else />
   </div>
 </template>
 
@@ -9,7 +10,7 @@ import { h } from 'vue'
 import LinkRevealHref from '~/components/Link/LinkRevealHref.vue'
 
 const props = defineProps<{
-  blocks: any
+  blocks?: any
 }>()
 
 const components = {
@@ -29,6 +30,12 @@ const components = {
     &:last-child {
       margin-bottom: 0;
     }
+    .figure__caption & {
+      margin: 0;
+    }
+  }
+  blockquote {
+    margin: 1rem var(--width-gutter);
   }
 }
 </style>

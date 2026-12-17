@@ -20,12 +20,14 @@ export const projectCardFields = `
   _type,
   title,
   "slug": slug.current,
+  shortDescription,
   media[0]{${mediaFields}},
   (media == null || count(media[_type == "imageWithCaption"]) == 0) => {
     works[]->{
       media[_type == "imageWithCaption"][0]{${mediaFields}}
     }
-  }
+  },
+  "worksCount": count(works)
 `
 
 export const baseProjectFields = `

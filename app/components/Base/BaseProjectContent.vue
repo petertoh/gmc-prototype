@@ -20,7 +20,7 @@
 
 <style scoped>
 .project-content__media-section {
-  margin-top: 2em;
+  margin-top: var(--spacing-view-item);
 }
 .project-content__media {
   display: flex;

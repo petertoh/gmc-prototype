@@ -16,12 +16,24 @@
       <slot />
     </div>
 
-    <main v-else class="layout__columns">
-      <div class="layout__column">
-        <slot name="column-left" />
-      </div>
-      <div class="layout__column">
+    <main v-else class="layout__main">
+      <div
+        v-if="
+          ['biography', 'events', 'about', 'contact'].includes(
+            String($route.name),
+          )
+        "
+        class="layout__page"
+      >
         <slot />
+      </div>
+      <div v-else class="layout__columns">
+        <div class="layout__column">
+          <slot name="column-left" />
+        </div>
+        <div class="layout__column">
+          <slot />
+        </div>
       </div>
     </main>
   </div>

@@ -1,6 +1,6 @@
 <template>
   <ViewPage>
-    <template #section-1>
+    <template #section-2>
       <ViewCategory :category="category" />
     </template>
   </ViewPage>

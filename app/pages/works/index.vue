@@ -1,6 +1,6 @@
 <template>
   <ViewPage v-if="page">
-    <template #section-1>
+    <template #section-2>
       <ViewWorks :page="page" />
     </template>
   </ViewPage>

@@ -1,10 +1,6 @@
 <template>
   <div v-if="page" class="works">
-    <ViewTitle component="h1">{{ page?.title || 'Works' }}</ViewTitle>
-
-    <ViewBody v-if="page.description">
-      <BaseBlocks :blocks="page.description" />
-    </ViewBody>
+    <h1 class="visually-hidden">{{ page?.title || 'Works' }}</h1>
 
     <div class="works__categories">
       <ViewTitle>Categories</ViewTitle>
@@ -15,7 +11,7 @@
           :key="category._key || category._id"
           class="works__category"
         >
-          <h3 class="works__category-title">
+          <h3 class="works__category-title t-heading">
             <BaseNode
               node-type="category"
               :link="{ to: `/works/${category.slug}` }"
@@ -24,8 +20,12 @@
             >
           </h3>
 
-          <ViewBody v-if="category.description">
-            <BaseBlocks :blocks="category.description" />
+          <ViewBody v-if="category.shortDescription">
+            <BaseBlocks>
+              <BaseShortDescription :to="`/works/${category.slug}`">
+                {{ category.shortDescription }}
+              </BaseShortDescription>
+            </BaseBlocks>
           </ViewBody>
 
           <ViewBody>
@@ -36,7 +36,7 @@
                     :to="`/works/${category.slug}`"
                     :ariaLabel="`${category.name} details`"
                     :metadata="category.image.asset?.metadata"
-                    >{{ category.name }}
+                    >{{ category.name }} ({{ category.projectsCount }} projects)
                   </LinkRevealMediaTarget>
                 </template>
               </BaseFigure>
@@ -67,9 +67,6 @@ defineProps<{
 </script>
 
 <style scoped>
-.works__categories {
-  margin-top: var(--spacing-view-item);
-}
 .works__categories-list {
   list-style: none;
   padding: 0;
@@ -81,6 +78,7 @@ defineProps<{
 .works__category-title {
   display: flex;
   justify-content: center;
+  margin: 1rem 0;
 }
 .works__category-media {
   display: grid;
