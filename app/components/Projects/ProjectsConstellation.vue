@@ -1,27 +1,38 @@
 <script setup lang="ts">
 import type { ProjectsNetworkQueryResult } from '#build/types/sanity-typegen'
 
-type NodeRelationship = {
-  ids: string[] // unique identifier for the relationship (from._id and to._id)
-  from: { _id: string; _type: string; slug: string; x: number; y: number } // _id of the source node
-  to: { _id: string; _type: string; slug: string; x: number; y: number } // _id of the target node
+type NetworkNode =
+  | NonNullable<ProjectsNetworkQueryResult['categories']>[number]
+  | NonNullable<ProjectsNetworkQueryResult['projects']>[number]
+  | NonNullable<ProjectsNetworkQueryResult['works']>[number]
+  | NonNullable<ProjectsNetworkQueryResult['impossibleProjects']>[number]
+
+type NodeKind = 'category' | 'project' | 'work' | 'impossibleProject'
+
+type ConstellationNode = {
+  id: string
+  type: NodeKind
+  slug: string
+  data: NetworkNode
 }
 
-type NodeData = {
-  _id: string
-  _type: string
-  slug: string
-  x: number
-  y: number
+type ConstellationEdge = {
+  id: string
+  from: string
+  to: string
+  kind:
+    | 'category-category'
+    | 'category-project'
+    | 'project-work'
+    | 'project-impossibleProject'
 }
 
 const data = inject<ProjectsNetworkQueryResult | null>('projectsNetwork')
 
+const route = useRoute()
 const categoryWeb = useCategoryWeb()
 
 const projectsConstellation = ref<HTMLDivElement | null>(null)
-const canvas = ref<HTMLCanvasElement | null>(null)
-let CONTEXT: CanvasRenderingContext2D | null = null
 
 const relatedProjects = computed(() => data?.impossibleProjects ?? [])
 // all GMC works
@@ -131,9 +142,397 @@ const activeRelatedProjects = ref<string[]>([]) // slugs
 // const activeYears = ref<number[]>([]) // years
 // const activeWorkForms = ref<string[]>([]) // slugs
 
-// canvas lines
-const relationships = ref<NodeRelationship[]>([])
-const activeRelationships = ref<NodeRelationship[]>([])
+// Every node and line is derived from the network data once; which of them
+// are shown is decided by the active* slugs above.
+const allNodes = computed<ConstellationNode[]>(() => {
+  const nodes: ConstellationNode[] = []
+  const add = (type: NodeKind, list: NetworkNode[] | null | undefined) =>
+    list?.forEach((item) =>
+      nodes.push({ id: item._id, type, slug: String(item.slug), data: item }),
+    )
+  add('category', data?.categories)
+  add('project', data?.projects)
+  add('work', data?.works)
+  add('impossibleProject', data?.impossibleProjects)
+  return nodes
+})
+const nodeById = computed(
+  () => new Map(allNodes.value.map((node) => [node.id, node])),
+)
+
+// parent id -> child ids: category > project > work / impossible project
+const childrenOf = computed(() => {
+  const map = new Map<string, string[]>()
+  const link = (parent: string, child: string) => {
+    if (!nodeById.value.has(parent) || !nodeById.value.has(child)) return
+    const children = map.get(parent) ?? []
+    if (!children.includes(child)) children.push(child)
+    map.set(parent, children)
+  }
+  data?.projects?.forEach((project) => {
+    project.category?.forEach((category) => link(category._ref, project._id))
+    project.works?.forEach((work) => link(project._id, work._ref))
+  })
+  data?.impossibleProjects?.forEach((impossible) =>
+    impossible.relatedProjects?.forEach((project) =>
+      link(project._ref, impossible._id),
+    ),
+  )
+  return map
+})
+const parentsOf = computed(() => {
+  const map = new Map<string, string[]>()
+  childrenOf.value.forEach((children, parent) =>
+    children.forEach((child) =>
+      map.set(child, [...(map.get(child) ?? []), parent]),
+    ),
+  )
+  return map
+})
+
+const allEdges = computed<ConstellationEdge[]>(() => {
+  const edges: ConstellationEdge[] = []
+  childrenOf.value.forEach((children, parent) =>
+    children.forEach((child) => {
+      const from = nodeById.value.get(parent)?.type
+      const to = nodeById.value.get(child)?.type
+      edges.push({
+        id: `${parent}:${child}`,
+        from: parent,
+        to: child,
+        kind: `${from}-${to}` as ConstellationEdge['kind'],
+      })
+    }),
+  )
+  // every category connects to every other category exactly once
+  getUniquePairs(
+    allNodes.value.filter((node) => node.type === 'category'),
+  ).forEach(([a, b]) =>
+    edges.push({
+      id: `${a.id}:${b.id}`,
+      from: a.id,
+      to: b.id,
+      kind: 'category-category',
+    }),
+  )
+  return edges
+})
+
+const activeSlugs = computed<Record<NodeKind, string[]>>(() => ({
+  category: activeCategories.value,
+  project: activeProjects.value,
+  work: activeWorks.value,
+  impossibleProject: activeRelatedProjects.value,
+}))
+const visibleIds = computed(
+  () =>
+    new Set(
+      allNodes.value
+        .filter((node) => activeSlugs.value[node.type].includes(node.slug))
+        .map((node) => node.id),
+    ),
+)
+// all categories and nothing deeper: the reset state, drawn as a web
+const showingCategoryWeb = computed(
+  () =>
+    !!data?.categories?.length &&
+    !activeProjects.value.length &&
+    !activeWorks.value.length &&
+    data.categories.every((category) =>
+      activeCategories.value.includes(category.slug),
+    ),
+)
+const visibleEdgeIds = computed(
+  () =>
+    new Set(
+      allEdges.value
+        .filter((edge) =>
+          edge.kind === 'category-category'
+            ? showingCategoryWeb.value
+            : visibleIds.value.has(edge.from) && visibleIds.value.has(edge.to),
+        )
+        .map((edge) => edge.id),
+    ),
+)
+
+// Layout. Positions live in a persistent "world" (node centers, in px), so a
+// node keeps its place as you move up and down the tree. Each level is laid
+// out once, the first time it is needed (see constellationLayout.ts). The
+// camera then pans/shrinks the world so everything visible stays in view,
+// and what's drawn is tweened between camera positions.
+const world = new Map<string, Point>()
+const sizes = new Map<string, Size>()
+const levelOne = new Map<string, Point>() // category positions as 0-1 fractions
+const layoutSeed = Math.floor(Math.random() * 2 ** 32)
+const TWEEN_MS = 650
+
+let bounds: Size = { width: 0, height: 0 }
+let initialized = false
+// nodes that were shown by the previous layout
+let visibleBefore = new Set<string>()
+let tweenFrame = 0
+let resizeTimer: ReturnType<typeof setTimeout> | undefined
+let resizeObserver: ResizeObserver | null = null
+
+const ready = ref(false)
+// where every node is currently drawn, and the camera's current scale
+const displayed = shallowRef<Record<string, Point>>({})
+const displayedScale = ref(1)
+// how far each line is drawn from its parent toward its child (0-1)
+const edgeProgress = shallowRef<Record<string, number>>({})
+// lines grow out of their parent and retract back into it
+const drawnLines = computed(() =>
+  ready.value
+    ? allEdges.value.flatMap((edge) => {
+        const from = displayed.value[edge.from]
+        const to = displayed.value[edge.to]
+        const progress = edgeProgress.value[edge.id] ?? 0
+        if (!from || !to || progress <= 0) return []
+        return {
+          edge,
+          x1: from.x,
+          y1: from.y,
+          x2: from.x + (to.x - from.x) * progress,
+          y2: from.y + (to.y - from.y) * progress,
+        }
+      })
+    : [],
+)
+
+const box = (id: string): LayoutBox => ({
+  id,
+  width: sizes.get(id)?.width ?? 0,
+  height: sizes.get(id)?.height ?? 0,
+})
+const placed = (id: string): PlacedBox => ({
+  ...box(id),
+  ...(world.get(id) as Point),
+})
+
+function measureNodes() {
+  sizes.clear()
+  projectsConstellation.value
+    ?.querySelectorAll<HTMLElement>('[data-node-id]')
+    .forEach((el) =>
+      sizes.set(String(el.dataset.nodeId), {
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+      }),
+    )
+}
+
+// level 1: the categories, spread across the canvas
+function placeLevelOne() {
+  const categories = allNodes.value.filter((node) => node.type === 'category')
+  if (levelOne.size !== categories.length) {
+    levelOne.clear()
+    const positions = spreadLayout(
+      categories.map((node) => box(node.id)),
+      bounds,
+      createRng(layoutSeed),
+    )
+    Object.entries(positions).forEach(([id, point]) =>
+      levelOne.set(id, {
+        x: point.x / bounds.width,
+        y: point.y / bounds.height,
+      }),
+    )
+  }
+  categories.forEach(({ id }) => {
+    const point = levelOne.get(id)
+    if (point) {
+      world.set(id, { x: point.x * bounds.width, y: point.y * bounds.height })
+    }
+  })
+  // the mini copy in ViewMap draws the same shape
+  categoryWeb.value = {
+    points: [...levelOne.values()],
+    aspectRatio: bounds.width / bounds.height,
+  }
+}
+
+// the visible parent a node hangs from, preferring the one in the URL
+function preferredParent(id: string) {
+  const parents = (parentsOf.value.get(id) ?? []).filter((parent) =>
+    world.has(parent),
+  )
+  const visibleParents = parents.filter((parent) =>
+    visibleIds.value.has(parent),
+  )
+  const candidates = visibleParents.length ? visibleParents : parents
+  const routeSlugs = [route.params.categorySlug, route.params.projectSlug]
+  return (
+    candidates.find((parent) =>
+      routeSlugs.includes(nodeById.value.get(parent)?.slug),
+    ) ?? candidates[0]
+  )
+}
+
+// level 2+: fan a node's children out away from it, around whatever else is
+// visible with it
+function placeChildren(parentId: string) {
+  if (!world.has(parentId)) return
+  const childIds = (childrenOf.value.get(parentId) ?? []).filter(
+    (id) => !world.has(id),
+  )
+  if (!childIds.length) return
+
+  const grandparent = preferredParent(parentId)
+  const obstacles = [...visibleIds.value]
+    .filter((id) => id !== parentId && !childIds.includes(id) && world.has(id))
+    .map(placed)
+  const fixedIds = new Set([parentId, ...obstacles.map((box) => box.id)])
+  const fixedSegments = allEdges.value
+    .filter(
+      (edge) =>
+        edge.kind !== 'category-category' &&
+        fixedIds.has(edge.from) &&
+        fixedIds.has(edge.to),
+    )
+    .map((edge): [Point, Point] => [
+      world.get(edge.from) as Point,
+      world.get(edge.to) as Point,
+    ])
+
+  const positions = fanLayout({
+    parent: placed(parentId),
+    anchor: grandparent ? (world.get(grandparent) ?? null) : null,
+    children: childIds.map(box),
+    obstacles,
+    fixedSegments,
+    bounds,
+    rng: createRng(layoutSeed ^ hashString(parentId)),
+  })
+  Object.entries(positions).forEach(([id, point]) => world.set(id, point))
+}
+
+// make sure every visible node has a world position
+function ensurePlaced() {
+  const order: NodeKind[] = ['project', 'work', 'impossibleProject']
+  order.forEach((type) =>
+    visibleIds.value.forEach((id) => {
+      if (nodeById.value.get(id)?.type !== type || world.has(id)) return
+      const parent = preferredParent(id)
+      if (parent) placeChildren(parent)
+      if (!world.has(id)) {
+        world.set(id, { x: bounds.width / 2, y: bounds.height / 2 })
+      }
+    }),
+  )
+}
+
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+function moveTo(
+  targets: Record<string, Point>,
+  targetScale: number,
+  animate: boolean,
+) {
+  cancelAnimationFrame(tweenFrame)
+  // nodes appearing for the first time are already at their final spot, so
+  // they fade in rather than travel; only the lines move toward them
+  const from: Record<string, Point> = { ...targets, ...displayed.value }
+  Object.keys(targets).forEach((id) => {
+    if (!visibleBefore.has(id)) from[id] = targets[id] as Point
+  })
+  const edgeTargets: Record<string, number> = {}
+  allEdges.value.forEach((edge) => {
+    edgeTargets[edge.id] = visibleEdgeIds.value.has(edge.id) ? 1 : 0
+  })
+
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches
+  if (!animate || reduceMotion) {
+    displayed.value = { ...from, ...targets }
+    displayedScale.value = targetScale
+    edgeProgress.value = edgeTargets
+    return
+  }
+
+  const fromScale = displayedScale.value
+  const fromProgress = { ...edgeProgress.value }
+  const start = performance.now()
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - start) / TWEEN_MS)
+    const eased = easeInOut(progress)
+    const next = { ...displayed.value }
+    Object.entries(targets).forEach(([id, to]) => {
+      const origin = from[id] as Point
+      next[id] = {
+        x: origin.x + (to.x - origin.x) * eased,
+        y: origin.y + (to.y - origin.y) * eased,
+      }
+    })
+    const nextProgress: Record<string, number> = {}
+    Object.entries(edgeTargets).forEach(([id, to]) => {
+      const origin = fromProgress[id] ?? 0
+      nextProgress[id] = origin + (to - origin) * eased
+    })
+    displayed.value = next
+    displayedScale.value = fromScale + (targetScale - fromScale) * eased
+    edgeProgress.value = nextProgress
+    if (progress < 1) tweenFrame = requestAnimationFrame(step)
+  }
+  tweenFrame = requestAnimationFrame(step)
+}
+
+function applyLayout(animate: boolean) {
+  if (!bounds.width || !bounds.height) return
+  ensurePlaced()
+  const visible = [...visibleIds.value]
+    .filter((id) => world.has(id))
+    .map(placed)
+  const camera = fitCamera(visible, bounds)
+  const targets: Record<string, Point> = {}
+  visible.forEach((node) => {
+    targets[node.id] = {
+      x: node.x * camera.scale + camera.x,
+      y: node.y * camera.scale + camera.y,
+    }
+  })
+  moveTo(targets, camera.scale, animate)
+  visibleBefore = new Set(visible.map((node) => node.id))
+}
+
+async function init() {
+  const container = projectsConstellation.value
+  if (initialized || !container?.clientWidth || !container.clientHeight) return
+  initialized = true
+  // text wraps differently once fonts load, so measure after
+  await document.fonts?.ready
+  await nextTick()
+  bounds = { width: container.clientWidth, height: container.clientHeight }
+  measureNodes()
+  placeLevelOne()
+  applyLayout(false)
+  ready.value = true
+}
+
+function handleResize() {
+  if (!initialized) {
+    init()
+    return
+  }
+  const container = projectsConstellation.value
+  if (!ready.value || !container?.clientWidth || !container.clientHeight) return
+  if (
+    Math.abs(container.clientWidth - bounds.width) < 2 &&
+    Math.abs(container.clientHeight - bounds.height) < 2
+  ) {
+    return
+  }
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    // categories keep their relative spots; deeper levels are laid out again
+    bounds = { width: container.clientWidth, height: container.clientHeight }
+    measureNodes()
+    world.clear()
+    placeLevelOne()
+    applyLayout(false)
+  }, 150)
+}
 
 const handleClickOnContainer = (event: Event) => {
   // check if the click was on the container itself and not on any node
@@ -146,166 +545,39 @@ const handleClickOnContainer = (event: Event) => {
 }
 
 onMounted(() => {
-  setTimeout(async () => {
-    initNodePositions()
-    await initConstellation()
-    projectsConstellation.value?.addEventListener(
-      'click',
-      handleClickOnContainer,
-    )
-  }, 0)
+  const container = projectsConstellation.value
+  if (!container) return
+  container.addEventListener('click', handleClickOnContainer)
+  resizeObserver = new ResizeObserver(handleResize)
+  resizeObserver.observe(container)
+  init()
 })
 onBeforeUnmount(() => {
   projectsConstellation.value?.removeEventListener(
     'click',
     handleClickOnContainer,
   )
+  resizeObserver?.disconnect()
+  cancelAnimationFrame(tweenFrame)
+  clearTimeout(resizeTimer)
 })
 
-watch(() => useRoute().name, filterActiveItems, { immediate: true })
-watch(activeRelationships, drawCanvas)
+watch(
+  () => route.path,
+  () => {
+    filterActiveItems(route.name)
+    if (ready.value) applyLayout(true)
+  },
+  { immediate: true },
+)
 
-function initNodePositions() {
-  const containerDimensions = { width: 0, height: 0 }
-  if (projectsConstellation.value) {
-    const { width, height } =
-      projectsConstellation.value.getBoundingClientRect()
-    containerDimensions.width = width
-    containerDimensions.height = height
+const nodeStyle = (id: string) => {
+  const point = displayed.value[id]
+  const size = sizes.get(id)
+  if (!point || !size) return undefined
+  return {
+    transform: `translate(${Math.round(point.x - size.width / 2)}px, ${Math.round(point.y - size.height / 2)}px) scale(${displayedScale.value})`,
   }
-  const nodes = document.querySelectorAll(
-    '.projects-constellation__node-container',
-  )
-  if (!nodes.length) {
-    console.log('No nodes found')
-    return
-  }
-  const itemsToPlace = Array.from(nodes)?.map((node) => {
-    const { width, height } = node.getBoundingClientRect()
-    const nodeType = JSON.parse(
-      node.querySelector('[data-node]')?.getAttribute('data-node') || '{}',
-    )._type
-    return {
-      width,
-      height,
-      node: node as HTMLElement,
-      spread: nodeType === 'category',
-    }
-  })
-
-  generatePositions(containerDimensions, itemsToPlace)
-}
-
-type Rect = { x: number; y: number; width: number; height: number }
-
-// How many valid candidate spots a `spread` item samples before taking the best one
-const SPREAD_CANDIDATES = 40
-
-// generate non-overlapping random positions for a set of items within a container.
-// `spread` items are placed first and take the candidate farthest from everything
-// already placed, which pushes them toward the edges.
-function generatePositions(
-  container: { width: number; height: number },
-  items: {
-    width: number
-    height: number
-    node: HTMLElement
-    spread?: boolean
-  }[],
-  maxAttempts = 500,
-) {
-  const placedItems: Rect[] = []
-  // area where two rects overlap (0 when they don't)
-  const overlapArea = (rect1: Rect, rect2: Rect) => {
-    const width =
-      Math.min(rect1.x + rect1.width, rect2.x + rect2.width) -
-      Math.max(rect1.x, rect2.x)
-    const height =
-      Math.min(rect1.y + rect1.height, rect2.y + rect2.height) -
-      Math.max(rect1.y, rect2.y)
-    return width > 0 && height > 0 ? width * height : 0
-  }
-  // distance from a rect's center to the nearest already placed rect's center
-  const distanceToNearest = (rect: Rect) =>
-    Math.min(
-      ...placedItems.map((other) =>
-        Math.hypot(
-          rect.x + rect.width / 2 - (other.x + other.width / 2),
-          rect.y + rect.height / 2 - (other.y + other.height / 2),
-        ),
-      ),
-    )
-
-  // sort is stable, so the DOM order is kept within each group
-  const orderedItems = [...items].sort(
-    (a, b) => Number(!!b.spread) - Number(!!a.spread),
-  )
-
-  for (const item of orderedItems) {
-    let best: Rect | null = null
-    let bestDistance = -1
-    // least overlapping spot seen, used when there is no free one
-    let fallback: Rect | null = null
-    let fallbackOverlap = Infinity
-    let candidates = 0
-    let attempts = 0
-
-    while (attempts < maxAttempts) {
-      attempts++
-
-      // generate random coordinates within the container bounds
-      const randomX = Math.floor(Math.random() * (container.width - item.width))
-      const randomY = Math.floor(
-        Math.random() * (container.height - item.height),
-      )
-
-      const newItem = {
-        x: randomX,
-        y: randomY,
-        width: item.width,
-        height: item.height,
-      }
-
-      // total overlap with already placed items
-      const overlap = placedItems.reduce(
-        (total, existingItem) => total + overlapArea(newItem, existingItem),
-        0,
-      )
-      if (overlap > 0) {
-        if (overlap < fallbackOverlap) {
-          fallback = newItem
-          fallbackOverlap = overlap
-        }
-        continue
-      }
-
-      candidates++
-      if (!item.spread) {
-        best = newItem
-        break
-      }
-
-      const distance = distanceToNearest(newItem)
-      if (distance > bestDistance) {
-        best = newItem
-        bestDistance = distance
-      }
-      if (candidates >= SPREAD_CANDIDATES) break
-    }
-
-    // with no free spot, overlap as little as possible rather than staying at 0,0
-    const position = best ?? fallback
-    if (position) {
-      placedItems.push(position)
-
-      if (item.node) {
-        item.node.style.left = `${position.x}px`
-        item.node.style.top = `${position.y}px`
-      }
-    }
-  }
-
-  return placedItems
 }
 
 async function filterActiveItems(
@@ -330,7 +602,6 @@ async function filterActiveItems(
   } else {
     resetActiveSelections()
   }
-  updateActiveRelationships()
 }
 
 function filterByCategory(categorySlug: string) {
@@ -673,201 +944,6 @@ function filterByWork(workSlug: string) {
 //   activeYears.value = yearsToActivate?.map((y) => y) || []
 // }
 
-async function initConstellation() {
-  setTimeout(async () => {
-    // Create a canvas and draw lines connecting all [data-node] elements
-    CONTEXT = canvas.value?.getContext('2d') || null
-    if (!canvas.value || !CONTEXT) return
-
-    const displayWidth = canvas.value.clientWidth
-    const displayHeight = canvas.value.clientHeight
-
-    // Get the device pixel ratio
-    const dpr = window.devicePixelRatio || 1
-
-    // 1. Set the internal resolution multiplied by the DPR
-    canvas.value.width = displayWidth * dpr
-    canvas.value.height = displayHeight * dpr
-
-    // 2. Set the CSS display size to your desired dimensions
-    canvas.value.style.width = `${displayWidth}px`
-    canvas.value.style.height = `${displayHeight}px`
-
-    // 3. Scale the context so your drawing coordinates remain unchanged
-    CONTEXT.scale(dpr, dpr)
-
-    const containerRect = canvas.value.getBoundingClientRect()
-    const nodes = Array.from(document.querySelectorAll('[data-node]'))
-
-    const getNodeData = (node: Element) => {
-      const data = JSON.parse(node.getAttribute('data-node') || '{}')
-      const rect = node.getBoundingClientRect()
-      const x = rect.left - containerRect.left + rect.width / 2
-      const y = rect.top - containerRect.top + rect.height / 2
-      return { data, x, y }
-    }
-
-    const addRelationship = (
-      fromNodeData: NodeData,
-      x: number,
-      y: number,
-      toNode: Element,
-    ) => {
-      const { data: toNodeData, x: targetX, y: targetY } = getNodeData(toNode)
-
-      // if (toNodeData._type === 'year') {
-      //   toNodeData._id = `${toNodeData.year}`
-      //   toNodeData.slug = `${toNodeData.year}`
-      // }
-
-      const relationship: NodeRelationship = {
-        ids: [fromNodeData._id, toNodeData._id],
-        from: {
-          _id: fromNodeData._id,
-          _type: fromNodeData._type,
-          slug: fromNodeData.slug,
-          x,
-          y,
-        },
-        to: {
-          _id: toNodeData._id,
-          _type: toNodeData._type,
-          slug: toNodeData.slug,
-          x: targetX,
-          y: targetY,
-        },
-      }
-
-      relationships.value.push(relationship)
-    }
-
-    nodes.forEach((node) => {
-      const { data: nodeData, x, y } = getNodeData(node)
-
-      if (nodeData._type === 'category') {
-        const targetNodes = nodes.filter((n) => {
-          const nData = JSON.parse(n.getAttribute('data-node') || '{}')
-          return (
-            nData._type === 'project' &&
-            nData.category?.some(
-              (
-                cat: {
-                  _key: string
-                } & CategoryReference,
-              ) =>
-                cat._ref ===
-                data?.categories?.find(
-                  (c: { slug: string }) => c.slug === nodeData.slug,
-                )?._id,
-            )
-          )
-        })
-
-        if (targetNodes?.length === 0) return
-
-        targetNodes.forEach((node) => {
-          addRelationship(nodeData, x, y, node)
-        })
-      } else if (nodeData._type === 'project') {
-        const targetNodes = nodes.filter((n) => {
-          const nData = JSON.parse(n.getAttribute('data-node') || '{}')
-          if (nData._type === 'work') {
-            return nodeData.works?.some(
-              (work: { _ref: string }) => work._ref === nData._id,
-            )
-          }
-          if (nData._type === 'impossibleProject') {
-            return nData.relatedProjects?.some(
-              (related: { _ref: string }) => related._ref === nodeData._id,
-            )
-          }
-          return false
-          // return (
-          //   (['work'].includes(nData._type) &&
-          //     nData._type === 'work' &&
-          //     nodeData.works?.some((work) => work._id === nData._id)) ||
-          //   (nData._type === 'thirdPartyWork' &&
-          //     nodeData.related?.some((related) => related._id === nData._id)) ||
-          //   (nData._type === 'event' &&
-          //     nodeData.related?.some((event) => event._id === nData._id)) ||
-          //   (nData._type === 'workForm' &&
-          //     nodeData.workForm?.some((form) => form._id === nData._id)) ||
-          //   (nData._type === 'year' &&
-          //     getWorkYears(nodeData.dates).includes(nData.year))
-          // )
-        })
-        if (targetNodes?.length === 0) return
-
-        targetNodes.forEach((node) => {
-          addRelationship(nodeData, x, y, node)
-        })
-      } else if (nodeData._type === 'work') {
-        // const targetNodes = nodes.filter((n) => {
-        //   const nData = JSON.parse(n.getAttribute('data-node') || '{}')
-        //   return (
-        //     (nData._type === 'workForm' &&
-        //       nodeData.workForm?.some((form) => form._id === nData._id)) ||
-        //     (nData._type === 'thirdPartyWork' &&
-        //       nodeData.related?.some((related) => related._id === nData._id)) ||
-        //     (nData._type === 'event' &&
-        //       nodeData.related?.some((event) => event._id === nData._id)) ||
-        //     (nData._type === 'year' &&
-        //       getWorkYears(nodeData.dates).includes(nData.year))
-        //   )
-        // })
-        // if (targetNodes?.length === 0) return
-        // targetNodes.forEach((node) => {
-        //   addRelationship(nodeData, x, y, node)
-        // })
-      } else if (['thirdPartyWork', 'event'].includes(nodeData._type)) {
-        // const targetNodes = nodes.filter((n) => {
-        //   const nData = JSON.parse(n.getAttribute('data-node') || '{}')
-        //   return (
-        //     (nData._type === 'workForm' &&
-        //       nData.workForm?.some((form) => form._id === nodeData._id)) ||
-        //     (nData._type === 'year' &&
-        //       getWorkYears(nodeData.dates).includes(nData.year))
-        //   )
-        // })
-        // if (targetNodes?.length === 0) return
-        // targetNodes.forEach((node) => {
-        //   addRelationship(nodeData, x, y, node)
-        // })
-      }
-    })
-
-    // Build a fully connected "web": every category gets a line to every other
-    // category (one line per pair, no duplicates). This is shown instead of
-    // the usual category -> project lines when all categories are visible and
-    // none of them are filtered down to projects/works (see
-    // updateActiveRelationships).
-    const categoryNodes = nodes.filter(
-      (n) =>
-        JSON.parse(n.getAttribute('data-node') || '{}')._type === 'category',
-    )
-    // Share the category positions so the mini copy has the same shape
-    categoryWeb.value = {
-      points: categoryNodes.map((n) => {
-        const { x, y } = getNodeData(n)
-        return { x: x / displayWidth, y: y / displayHeight }
-      }),
-      aspectRatio: displayWidth / displayHeight,
-    }
-
-    getUniquePairs(categoryNodes).forEach(([nodeA, nodeB]) => {
-      const { data: fromData, x: fromX, y: fromY } = getNodeData(nodeA)
-      const { data: toData } = getNodeData(nodeB)
-      const alreadyConnected = relationships.value.some(
-        (rel) => rel.ids.includes(fromData._id) && rel.ids.includes(toData._id),
-      )
-      if (alreadyConnected) return
-      addRelationship(fromData, fromX, fromY, nodeB)
-    })
-
-    updateActiveRelationships()
-  }, 1000)
-}
-
 function resetActiveSelections() {
   activeCategories.value = [...(data?.categories?.map((cat) => cat.slug) || [])]
   activeProjects.value = []
@@ -877,474 +953,37 @@ function resetActiveSelections() {
   // activeEvents.value = []
   // activeYears.value = []
   // activeWorkForms.value = []
-  activeRelationships.value = []
-}
-
-function updateActiveRelationships() {
-  const allCategorySlugs = data?.categories?.map((cat) => cat.slug) || []
-  const showingAllCategoriesWithNoProjects =
-    allCategorySlugs.length > 0 &&
-    !activeProjects.value.length &&
-    !activeWorks.value.length &&
-    allCategorySlugs.every((slug) => activeCategories.value.includes(slug))
-
-  if (showingAllCategoriesWithNoProjects) {
-    // Show the category <-> category web instead of nothing
-    activeRelationships.value = relationships.value.filter(
-      (rel) => rel.from._type === 'category' && rel.to._type === 'category',
-    )
-    return
-  }
-
-  if (
-    !activeCategories.value.length &&
-    !activeProjects.value.length &&
-    !activeWorks.value.length &&
-    !activeRelatedProjects.value.length
-    // !activeRelatedWorks.value.length &&
-    // !activeEvents.value.length &&
-    // !activeYears.value.length &&
-    // !activeWorkForms.value.length
-  ) {
-    activeRelationships.value = relationships.value
-    return
-  }
-  const newActiveRelationships: NodeRelationship[] = []
-  activeCategories.value.forEach((slug) => {
-    const newRelationships = relationships.value.filter(
-      (rel) =>
-        rel.from._type === 'category' &&
-        rel.from.slug === slug &&
-        rel.to._type === 'project' &&
-        activeProjects.value.includes(rel.to.slug),
-    )
-    if (newRelationships.length) {
-      newActiveRelationships.push(...newRelationships)
-    }
-  })
-  activeProjects.value.forEach((slug) => {
-    const newRelationships = relationships.value.filter((rel) => {
-      // move down the tree
-      const isFromProject =
-        rel.from._type === 'project' && rel.from.slug === slug
-      if (!isFromProject) return false
-      const projectToWork =
-        rel.to._type === 'work' && activeWorks.value.includes(rel.to.slug)
-      const projectToRelatedProject =
-        rel.to._type === 'impossibleProject' &&
-        activeRelatedProjects.value.includes(rel.to.slug)
-      // const projectToThirdPartyWork =
-      //   rel.to._type === 'thirdPartyWork' &&
-      //   activeRelatedWorks.value.includes(rel.to.slug)
-      // const projectToEvent =
-      //   rel.to._type === 'event' && activeEvents.value.includes(rel.to.slug)
-      // const projectToWorkForm =
-      //   rel.to._type === 'workForm' &&
-      //   activeWorkForms.value.includes(rel.to.slug)
-      // const projectToYear =
-      //   rel.to._type === 'year' &&
-      //   activeYears.value.includes(parseInt(rel.to.slug))
-      return projectToWork || projectToRelatedProject
-      //   projectToThirdPartyWork ||
-      //   projectToEvent ||
-      //   projectToWorkForm ||
-      //   projectToYear
-    })
-    if (newRelationships?.length) {
-      newActiveRelationships.push(...newRelationships)
-    }
-  })
-  // activeWorks.value.forEach((slug) => {
-  //   const activeRelationships = relationships.value.filter((rel) => {
-  //     // move down the tree
-  //     const isFromWork = rel.from._type === 'work' && rel.from.slug === slug
-  //     if (!isFromWork) return false
-  //     const workToThirdPartyWork =
-  //       rel.to._type === 'thirdPartyWork' &&
-  //       activeRelatedWorks.value.includes(rel.to.slug)
-  //     const workToEvent =
-  //       rel.to._type === 'event' && activeEvents.value.includes(rel.to.slug)
-  //     const workToYear =
-  //       rel.to._type === 'year' &&
-  //       activeYears.value.includes(parseInt(rel.to.slug))
-  //     const workToWorkForm =
-  //       rel.to._type === 'workForm' &&
-  //       activeWorkForms.value.includes(rel.to.slug)
-  //     return workToThirdPartyWork || workToYear || workToWorkForm
-  //   })
-  //   if (activeRelationships.length) {
-  //     newActiveRelationships.push(...activeRelationships)
-  //   }
-  // })
-  // activeRelatedWorks.value.forEach((slug) => {
-  //   const activeRelationships = relationships.value.filter((rel) => {
-  //     const isFromThirdPartyWork =
-  //       rel.from._type === 'thirdPartyWork' && rel.from.slug === slug
-  //     if (!isFromThirdPartyWork) return false
-  //     const thirdPartyWorkToYear =
-  //       rel.to._type === 'year' &&
-  //       activeYears.value.includes(parseInt(rel.to.slug))
-  //     const thirdPartyWorkToWorkForm =
-  //       rel.to._type === 'workForm' &&
-  //       activeWorkForms.value.includes(rel.to.slug)
-  //     return thirdPartyWorkToYear || thirdPartyWorkToWorkForm
-  //   })
-  //   if (activeRelationships.length) {
-  //     newActiveRelationships.push(...activeRelationships)
-  //   }
-  // })
-  // activeEvents.value.forEach((slug) => {
-  //   const activeRelationships = relationships.value.filter((rel) => {
-  //     const isFromEvent = rel.from._type === 'event' && rel.from.slug === slug
-  //     if (!isFromEvent) return false
-  //     const eventToYear =
-  //       rel.to._type === 'year' &&
-  //       activeYears.value.includes(parseInt(rel.to.slug))
-  //     return eventToYear
-  //   })
-  //   if (activeRelationships.length) {
-  //     newActiveRelationships.push(...activeRelationships)
-  //   }
-  // })
-  // activeYears.value.forEach((year) => {
-  //   const activeRelationships = relationships.value.filter((rel) => {
-  //     const isToYear = rel.to._type === 'year' && rel.to.slug === `${year}`
-  //     if (!isToYear) return false
-  //     const yearFromWork =
-  //       rel.from._type === 'work' && activeWorks.value.includes(rel.from.slug)
-  //     const yearFromThirdPartyWork =
-  //       rel.from._type === 'thirdPartyWork' &&
-  //       activeRelatedWorks.value.includes(rel.from.slug)
-  //     const yearFromEvent =
-  //       rel.from._type === 'event' && activeEvents.value.includes(rel.from.slug)
-  //     const yearFromProject =
-  //       rel.from._type === 'project' &&
-  //       activeProjects.value.includes(rel.from.slug)
-  //     return (
-  //       yearFromWork ||
-  //       yearFromThirdPartyWork ||
-  //       yearFromProject ||
-  //       yearFromEvent
-  //     )
-  //   })
-  //   if (activeRelationships.length) {
-  //     newActiveRelationships.push(...activeRelationships)
-  //   }
-  // })
-  // activeWorkForms.value.forEach((slug) => {
-  //   const activeRelationships = relationships.value.filter((rel) => {
-  //     const isFromWorkForm =
-  //       rel.from._type === 'workForm' && rel.from.slug === slug
-  //     if (!isFromWorkForm) return false
-  //     const workFormFromWork =
-  //       rel.to._type === 'work' && activeWorks.value.includes(rel.to.slug)
-  //     const workFormFromThirdPartyWork =
-  //       rel.to._type === 'thirdPartyWork' &&
-  //       activeRelatedWorks.value.includes(rel.to.slug)
-  //     const workFormFromEvent =
-  //       rel.to._type === 'event' && activeEvents.value.includes(rel.to.slug)
-  //     const workFormFromProject =
-  //       rel.to._type === 'project' && activeProjects.value.includes(rel.to.slug)
-  //     return (
-  //       workFormFromWork ||
-  //       workFormFromThirdPartyWork ||
-  //       workFormFromProject ||
-  //       workFormFromEvent
-  //     )
-  //   })
-  //   if (activeRelationships.length) {
-  //     newActiveRelationships.push(...activeRelationships)
-  //   }
-  // })
-  activeRelationships.value = newActiveRelationships
-}
-
-function drawCanvas() {
-  if (!CONTEXT) return
-  const containerRect = canvas.value?.getBoundingClientRect() || {
-    width: 0,
-    height: 0,
-  }
-
-  CONTEXT.clearRect(0, 0, containerRect.width, containerRect.height)
-
-  CONTEXT.lineWidth = 2
-  CONTEXT.strokeStyle = '#aeaeff'
-
-  activeRelationships.value.reverse().forEach((relationship) => {
-    CONTEXT?.beginPath()
-    CONTEXT?.moveTo(relationship.from.x, relationship.from.y)
-    CONTEXT?.lineTo(relationship.to.x, relationship.to.y)
-    // CONTEXT?.quadraticCurveTo(
-    //   Math.min(
-    //     Math.max(
-    //       relationship.from.x > relationship.to.x
-    //         ? relationship.from.y > relationship.to.y
-    //           ? relationship.from.x -
-    //             (relationship.from.x - relationship.to.x) / 2
-    //           : relationship.from.x +
-    //             (relationship.to.x - relationship.from.x) / 2
-    //         : relationship.from.y > relationship.to.y
-    //           ? relationship.from.x -
-    //             (relationship.from.x - relationship.to.x) / 2
-    //           : relationship.from.x +
-    //             (relationship.to.x - relationship.from.x) / 2,
-    //       0,
-    //     ),
-    //     containerRect.width,
-    //   ),
-    //   Math.max(
-    //     Math.min(
-    //       relationship.from.y > relationship.to.y
-    //         ? relationship.from.x < relationship.to.x
-    //           ? relationship.from.y +
-    //             (relationship.from.y - relationship.to.y) / 2
-    //           : relationship.from.y -
-    //             (relationship.from.y - relationship.to.y) / 2
-    //         : relationship.from.x < relationship.to.x
-    //           ? relationship.from.y -
-    //             (relationship.to.y - relationship.from.y) / 2
-    //           : relationship.from.y +
-    //             (relationship.to.y - relationship.from.y) / 2,
-    //       containerRect.height,
-    //     ),
-    //     0,
-    //   ),
-    //   relationship.to.x,
-    //   relationship.to.y,
-    // )
-    if (CONTEXT) {
-      // if (relationship.to._type === 'thirdPartyWork') {
-      //   CONTEXT.lineWidth = 2
-      //   CONTEXT.setLineDash([8, 2])
-      // } else if (
-      //   relationship.to._type === 'workForm' ||
-      //   relationship.to._type === 'year'
-      // ) {
-      //   CONTEXT.lineWidth = 2
-      //   CONTEXT.setLineDash([2, 4])
-      // } else {
-      //   CONTEXT.lineWidth = 3
-      //   CONTEXT.setLineDash([])
-      // }
-      if (relationship.to._type === 'category') {
-        CONTEXT.strokeStyle = '#aeaeff'
-        CONTEXT.setLineDash([8, 2])
-      } else if (relationship.to._type === 'project') {
-        CONTEXT.lineWidth = 2
-        CONTEXT.strokeStyle = '#aeaeff'
-        CONTEXT.setLineDash([])
-      } else if (relationship.to._type === 'work') {
-        CONTEXT.setLineDash([4, 2])
-        CONTEXT.strokeStyle = '#aeaeff'
-        CONTEXT.lineWidth = 1
-      } else if (relationship.to._type === 'impossibleProject') {
-        CONTEXT.setLineDash([])
-        CONTEXT.strokeStyle = '#F9DFAD'
-        CONTEXT.lineWidth = 2
-      } else {
-        CONTEXT.setLineDash([])
-        CONTEXT.lineWidth = 2
-        CONTEXT.strokeStyle = '#aeaeff'
-      }
-      CONTEXT.stroke()
-      CONTEXT.closePath()
-    }
-  })
 }
 </script>
 
 <template>
   <div class="projects-constellation" ref="projectsConstellation">
-    <canvas class="projects-constellation__canvas" ref="canvas"></canvas>
+    <svg class="projects-constellation__lines" aria-hidden="true">
+      <line
+        v-for="line in drawnLines"
+        :key="line.edge.id"
+        class="projects-constellation__line"
+        :class="`projects-constellation__line--${line.edge.kind}`"
+        :x1="line.x1"
+        :y1="line.y1"
+        :x2="line.x2"
+        :y2="line.y2"
+      />
+    </svg>
 
-    <nav
-      v-if="
-        data?.categories?.length ||
-        data?.projects?.length ||
-        data?.works?.length
-      "
-    >
+    <nav v-if="allNodes.length">
       <div
-        v-for="(category, index) in data.categories"
-        :key="category.slug"
+        v-for="node in allNodes"
+        :key="node.id"
         class="projects-constellation__node-container"
-        :class="{
-          'node-active':
-            activeCategories.includes(category.slug) ||
-            $route.params.categorySlug === category.slug,
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
+        :class="{ 'is-visible': ready && visibleIds.has(node.id) }"
+        :style="nodeStyle(node.id)"
+        :data-node-id="node.id"
       >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(category)"
-          aria-hidden="true"
-        />
-        <ProjectsConstellationNode :node="category" />
-      </div>
-      <div
-        v-for="(project, index) in data.projects"
-        :key="project._id"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeProjects.includes(project.slug),
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(project)"
-          aria-hidden="true"
-        />
-        <ProjectsConstellationNode :node="project" />
-      </div>
-      <div
-        v-for="(work, index) in data.works"
-        :key="work._id"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeWorks.includes(work.slug),
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(work)"
-          aria-hidden="true"
-        />
-        <ProjectsConstellationNode :node="work" />
-      </div>
-      <div
-        v-for="(relatedProject, index) in relatedProjects"
-        :key="relatedProject._id"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeRelatedProjects.includes(relatedProject.slug),
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(relatedProject)"
-          aria-hidden="true"
-        />
-        <ProjectsConstellationNode :node="relatedProject" />
+        <div class="projects-constellation__node-nucleus" aria-hidden="true" />
+        <ProjectsConstellationNode :node="node.data" />
       </div>
     </nav>
-    <!-- <nav v-if="relatedWorks?.length">
-      <div
-        v-for="(work, index) in relatedWorks.filter(
-          (w) => w._type === 'thirdPartyWork',
-        )"
-        :key="work._id"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeRelatedWorks.includes(work.slug),
-          'node-selected': $route.query.related === work.slug,
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(work)"
-          aria-hidden="true"
-        />
-        <BaseNode
-          :link="{ to: { query: { related: work.slug } } }"
-          :node-type="work._type"
-          >{{ work.title }}</BaseNode
-        >
-      </div>
-      <div
-        v-for="(work, index) in relatedWorks.filter((w) => w._type === 'event')"
-        :key="work._id"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeEvents.includes(work.slug),
-          'node-selected': $route.query.event === work.slug,
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(work)"
-          aria-hidden="true"
-        />
-        <BaseNode
-          :link="{ to: { query: { event: work.slug } } }"
-          :node-type="work._type"
-          >{{ work.title }}</BaseNode
-        >
-      </div>
-    </nav> -->
-    <!-- <nav v-if="years?.length">
-      <div
-        v-for="(year, index) in years"
-        :key="year"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeYears.includes(year),
-          'node-selected': $route.query.year === `${year}`,
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="
-            JSON.stringify({
-              _type: 'year',
-              year: year,
-            })
-          "
-          aria-hidden="true"
-        />
-        <BaseNode
-          :link="{ to: { query: { year: year } } }"
-          :node-type="'year'"
-          >{{ year }}</BaseNode
-        >
-      </div>
-    </nav> -->
-    <!-- <nav v-if="workForms?.length">
-      <div
-        v-for="(form, index) in workForms"
-        :key="form._id"
-        class="projects-constellation__node-container"
-        :class="{
-          'node-active': activeWorkForms.includes(form.slug),
-          'node-selected': $route.query.workForm === form.slug,
-        }"
-        :style="{
-          transitionDelay: `${index * 0.01}s`,
-        }"
-      >
-        <div
-          class="projects-constellation__node-nucleus"
-          :data-node="JSON.stringify(form)"
-          aria-hidden="true"
-        />
-        <BaseNode
-          :link="{ to: { query: { workForm: form.slug } } }"
-          :node-type="form._type"
-          >{{ form.name }}</BaseNode
-        >
-      </div>
-    </nav> -->
   </div>
 </template>
 
@@ -1357,14 +996,33 @@ function drawCanvas() {
   height: 100%;
 }
 
-.projects-constellation__canvas {
+.projects-constellation__lines {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
   pointer-events: none;
   opacity: 0.6;
+}
+
+.projects-constellation__line {
+  stroke: #aeaeff;
+  stroke-width: 2;
+}
+
+.projects-constellation__line--category-category {
+  stroke-dasharray: 8 2;
+}
+
+.projects-constellation__line--project-work {
+  stroke-dasharray: 4 2;
+  stroke-width: 1;
+}
+
+.projects-constellation__line--project-impossibleProject {
+  stroke: var(--background-color-node-impossible);
 }
 
 .projects-constellation__node-container {
@@ -1373,12 +1031,21 @@ function drawCanvas() {
   max-width: 50%;
   top: 0;
   left: 0;
-  /* transition:
-    left 0.25s ease-in-out,
-    top 0.25s ease-in-out; */
+  /* hidden nodes stay in the DOM so they can be measured */
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* leaving: fade out at once while the line retracts */
+  transition:
+    opacity 0.2s ease-in-out,
+    visibility 0s linear 0.2s;
 
-  .projects-constellation:has(.node-active) &:not(.node-active) {
-    visibility: hidden;
+  /* arriving: appear in place once the line has mostly reached it */
+  &.is-visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.3s ease-in-out 0.35s;
   }
 }
 
