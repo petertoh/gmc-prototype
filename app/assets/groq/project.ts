@@ -3,6 +3,7 @@ import { mediaFields } from './media'
 import { datesFields } from './dates'
 import { workCardFields } from './work'
 import { relatedItemsSubquery } from './relatedItemFields'
+import { blockContentFields } from './portableText'
 
 // node fields needed for constellation and tree
 export const projectNodeFields = `
@@ -42,7 +43,7 @@ export const baseProjectFields = `
   title,
   "slug": slug.current,
   dates{${datesFields}},
-  description,
+  description[]{${blockContentFields}},
   media[]{${mediaFields}}
 `
 

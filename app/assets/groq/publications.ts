@@ -5,6 +5,7 @@ import {
   relatedItemsSubquery,
 } from './relatedItemFields'
 import { mediaFields } from './media'
+import { blockContentFields } from './portableText'
 
 export const publicationNodeFields = `
   _id,
@@ -24,7 +25,7 @@ export const publicationsQuery = defineQuery(
 export const publicationQuery =
   defineQuery(`*[_type == "publication" && slug.current == $slug][0]{
     ${basePublicationItemFields},
-    description,
+    description[]{${blockContentFields}},
     media[]{${mediaFields}},
     relatedImpossibleProject->{
       "related": ${relatedItemsSubquery}

@@ -8,6 +8,7 @@
 <script setup lang="ts">
 import { h } from 'vue'
 import LinkRevealHref from '~/components/Link/LinkRevealHref.vue'
+import LinkInternal from '~/components/Link/LinkInternal.vue'
 
 const props = defineProps<{
   blocks?: any
@@ -17,6 +18,8 @@ const components = {
   marks: {
     link: (props, { slots }) =>
       h(LinkRevealHref, { href: props.value.href }, () => slots.default?.()),
+    internalLink: (props, { slots }) =>
+      h(LinkInternal, { value: props.value }, () => slots.default?.()),
   },
 }
 </script>

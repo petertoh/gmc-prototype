@@ -1,5 +1,6 @@
 import { defineQuery } from 'groq'
 import { mediaFields } from './media'
+import { blockContentFields } from './portableText'
 import {
   workCardFields,
   workCardFieldsWithCategory,
@@ -12,7 +13,7 @@ export const exploreQuery = defineQuery(`*[_type == "explore"][0]{
     _id,
     _type,
     "slug": slug.current,
-    text,
+    text[]{${blockContentFields}},
     image{${mediaFields}},
     classification->{
       _type,

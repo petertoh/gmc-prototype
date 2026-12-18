@@ -1,10 +1,18 @@
 <template>
   <div class="map-view">
-    <ViewTitle>
-      <NuxtLink v-if="$route.name !== 'works'" to="/works" class="t-heading">
-        {{ page?.title }}
-      </NuxtLink>
-      <span v-else class="t-heading">{{ page?.title }}</span>
+    <NuxtLink
+      v-if="$route.name !== 'works'"
+      to="/works"
+      class="map-view__link"
+      aria-label="All categories"
+    >
+      <ProjectsConstellationMini />
+    </NuxtLink>
+    <span v-else class="map-view__link map-view__link--active">
+      <ProjectsConstellationMini />
+    </span>
+
+    <!-- <span v-else class="t-heading">{{ page?.title }}</span>
 
       <template
         v-if="String($route.name).includes('works-categorySlug-projectSlug')"
@@ -26,23 +34,22 @@
         >
           / Project
         </NuxtLink>
-      </template>
-    </ViewTitle>
+      </template> -->
 
-    <ViewBody
+    <!-- <ViewBody
       v-if="
         ['home', 'works'].includes(String($route.name)) && page?.description
       "
     >
       <BaseBlocks :blocks="page.description" />
-    </ViewBody>
+    </ViewBody> -->
 
     <div class="map-view__constellation">
-      <BasePlaceholder> Projects Constellation Placeholder </BasePlaceholder>
-      <!-- <ProjectsConstellation /> -->
+      <!-- <BasePlaceholder> Projects Constellation Placeholder </BasePlaceholder> -->
+      <ProjectsConstellation />
     </div>
 
-    <ViewBody v-if="$route.name === 'home' && page?.categories?.length">
+    <!-- <ViewBody v-if="$route.name === 'home' && page?.categories?.length">
       <ul class="map-view__categories">
         <li
           v-for="category in page.categories"
@@ -52,7 +59,7 @@
           <div>{{ category.shortDescription }}</div>
         </li>
       </ul>
-    </ViewBody>
+    </ViewBody> -->
   </div>
 </template>
 
@@ -64,17 +71,34 @@ defineProps<{
 
 <style scoped>
 .map-view {
-  flex: 1;
-  position: relative;
+  /* flex: 1; */
+  position: sticky;
+  top: calc(63.08px + var(--spacing-view-item));
   /* padding-top: var(--spacing-view-item); */
+}
+
+.map-view__link {
+  display: block;
+  width: 1.5em;
+  margin-left: var(--width-gutter);
+  margin-bottom: var(--spacing-view-item);
+  &.map-view__link--active {
+    opacity: 0;
+  }
+}
+
+.map-view__constellation-container {
+  padding: 0 var(--width-gutter-small);
+  margin-top: var(--spacing-view-item);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .map-view__constellation {
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  padding: 0 var(--width-gutter-small);
-  margin-top: var(--spacing-view-item);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -70,6 +70,12 @@
   height: 100lvh;
 }
 
+.layout__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .layout__columns {
   flex: 1;
   display: grid;
@@ -78,9 +84,10 @@
 }
 
 .layout__column {
+  position: relative;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  /* overflow-y: auto; */
 
   &:not(:first-child) {
     border-left: 1px solid;

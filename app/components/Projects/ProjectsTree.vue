@@ -45,20 +45,8 @@ const getRelated = (project: { _id: string }) =>
     return item.relatedProjects?.some((proj) => proj._ref === project._id)
   })
 
-// Categories in the order set on the works page; any not listed go last, alphabetically
-const orderedCategories = computed(() => {
-  const order = data?.categoriesOrder?.categories?.map((c) => c._ref) ?? []
-  const rank = (id: string) => {
-    const i = order.indexOf(id)
-    return i === -1 ? order.length : i
-  }
-  return [...(data?.categories ?? [])].sort(
-    (a, b) => rank(a._id) - rank(b._id) || a.name.localeCompare(b.name),
-  )
-})
-
 const tree = computed(() => {
-  return orderedCategories.value.map((category) => {
+  return data?.categories?.map((category) => {
     const categoryProjects =
       data?.projects?.filter((project) =>
         project.category?.some((cat) => cat._ref === category._id),

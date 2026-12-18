@@ -1,6 +1,7 @@
 import { defineQuery } from 'groq'
 import { mediaFields } from './media'
 import { projectCardFields } from './project'
+import { blockContentFields } from './portableText'
 
 export const categoryNodeFields = `
   _id,
@@ -15,7 +16,7 @@ export const categoryFields = `
   _type,
   name,
   "slug": slug.current,
-  description,
+  description[]{${blockContentFields}},
   image{${mediaFields}}
 `
 

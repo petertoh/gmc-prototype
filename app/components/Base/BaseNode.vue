@@ -1,5 +1,10 @@
 <template>
-  <NuxtLink v-if="link" :to="link.to" class="node" :class="nodeClasses">
+  <NuxtLink
+    v-if="link && link.to !== $route.fullPath"
+    :to="link.to"
+    class="node"
+    :class="nodeClasses"
+  >
     <span v-if="formattedNodeType && !hideTag" class="node__tag"
       >{{ formattedNodeType }}:
     </span>
@@ -49,6 +54,7 @@ const formattedNodeType = computed(() => {
   /* max-width: 25em; */
   /* text-wrap: balance; */
   border: 1px solid;
+  text-align: center;
   /* margin: 0.25em; */
   /* &:is(a):hover,
   .node-selected & {
@@ -56,6 +62,10 @@ const formattedNodeType = computed(() => {
     color: white;
     border-color: var(--color-link);
   } */
+  &:is(a):hover {
+    position: relative;
+    z-index: 1000;
+  }
 }
 .node--category {
   background-color: var(--color-text);
@@ -87,6 +97,20 @@ const formattedNodeType = computed(() => {
 .node--work {
   color: inherit;
   border-style: dashed;
+  background-color: var(--background-color);
+  &:is(a) {
+    border-color: var(--color-link);
+    color: var(--color-link);
+    &:hover {
+      background-color: var(--background-color);
+      border-color: var(--color-text);
+      color: var(--color-text);
+    }
+  }
+}
+.node--impossibleProject {
+  background-color: var(--background-color-node-impossible);
+  border-color: var(--background-color-node-impossible);
 }
 .node--thirdPartyWork,
 .node--event,

@@ -3,6 +3,7 @@ import { mediaFields } from './media'
 import { datesFields } from './dates'
 import { relatedItemsSubquery } from './relatedItemFields'
 import { personFields } from './person'
+import { blockContentFields } from './portableText'
 
 // node fields needed for constellation and tree
 export const workNodeFields = `
@@ -64,7 +65,7 @@ export const workFields = `
     "slug": slug.current
   },
   dimensions,
-  description
+  description[]{${blockContentFields}}
 `
 
 export const workPageQuery = defineQuery(`

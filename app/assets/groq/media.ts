@@ -1,3 +1,5 @@
+import { blockContentFields } from './portableText'
+
 export const mediaFields = `
   _key,
   asset->{
@@ -14,5 +16,5 @@ export const mediaFields = `
       palette
     }
   },
-  caption
+  caption[]{${blockContentFields}}
 `

@@ -7,5 +7,5 @@ export interface MediaFields {
     url: string
     metadata?: ImageMetadataFields | null
   } | null
-  caption?: Description | null
+  caption?: BlockContentFields | null
 }

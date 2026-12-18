@@ -1,4 +1,5 @@
 import { datesFields } from './dates'
+import { blockContentFields } from './portableText'
 
 // Shared item fields for events, publications and related projects.
 // Keep this module free of imports from the other query files to avoid circular dependencies.
@@ -21,7 +22,7 @@ export const baseEventItemFields = `
   eventType,
   dates{${datesFields}},
   venue->{name, location, link},
-  description,
+  description[]{${blockContentFields}},
   link,
   isImpossibleProject
 `

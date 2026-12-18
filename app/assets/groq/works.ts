@@ -1,10 +1,11 @@
 import { defineQuery } from 'groq'
 import { mediaFields } from './media'
+import { blockContentFields } from './portableText'
 
 export const worksOverviewQuery = defineQuery(`
   *[_type == "worksPage"][0]{
     title,
-    description,
+    description[]{${blockContentFields}},
     categories[]->{
       _id,
       name,
@@ -17,7 +18,7 @@ export const worksOverviewQuery = defineQuery(`
 export const worksPageQuery = defineQuery(`
   *[_type == "worksPage"][0]{
     title,
-    description,
+    description[]{${blockContentFields}},
     categories[]->{
       _key,
       _id,
