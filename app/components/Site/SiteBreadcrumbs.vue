@@ -73,7 +73,7 @@
             </template>
           </div>
           <div ref="dropdown" class="site-breadcrumbs__dropdown">
-            <SiteHistory />
+            <SiteHistoryList />
           </div>
         </div>
       </dialog>
@@ -271,19 +271,7 @@ watch(
 }
 .site-breadcrumbs__dropdown {
   width: 100%;
-  padding: var(--width-gutter) 80vw var(--width-gutter) var(--width-gutter);
-  overflow: auto;
-  cursor: grab;
-
-  &[data-drag-scrolling] {
-    cursor: grabbing;
-    user-select: none;
-  }
-}
-/* links and buttons are not draggable, so keep their normal cursor */
-.site-breadcrumbs__dropdown :deep(a),
-.site-breadcrumbs__dropdown :deep(button) {
-  cursor: pointer;
+  padding: var(--width-gutter);
 }
 .site-breadcrumbs__dropdown-title {
   position: absolute;
