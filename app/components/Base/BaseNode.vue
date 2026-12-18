@@ -111,6 +111,10 @@ const formattedNodeType = computed(() => {
 .node--impossibleProject {
   background-color: var(--background-color-node-impossible);
   border-color: var(--background-color-node-impossible);
+  color: var(--color-link);
+  &:is(a):hover {
+    color: var(--color-text);
+  }
 }
 .node--thirdPartyWork,
 .node--event,
