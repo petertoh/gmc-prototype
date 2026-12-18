@@ -20,6 +20,7 @@ const POLISH_ITERATIONS = 40
 const TURN_PENALTY = 120
 const SHRINK_PENALTY = 4000
 const DEFAULT_FAN_CANDIDATES = 24
+const DEFAULT_FAN_REACH = 0.3
 const MAX_FAN_HALF_ANGLE = Math.PI * 0.55
 const MIN_FAN_HALF_ANGLE = Math.PI * 0.2
 
@@ -110,9 +111,13 @@ export function spreadLayout(
   boxes: LayoutBox[],
   bounds: Size,
   rng: Rng,
-  { candidates = 40, attempts = 500 } = {},
+  {
+    candidates = 40,
+    attempts = 500,
+    obstacles = [],
+  }: { candidates?: number; attempts?: number; obstacles?: PlacedBox[] } = {},
 ): Record<string, Point> {
-  const placed: Rect[] = []
+  const placed: Rect[] = obstacles.map((box) => toRect(box))
   const result: Record<string, Point> = {}
 
   const distanceToNearest = (rect: Rect) => {
@@ -192,6 +197,8 @@ export type FanInput = {
   bounds: Size
   rng: Rng
   candidates?: number
+  // how far children sit from the parent, as a fraction of the smaller bound
+  reach?: number
 }
 
 /**
@@ -208,6 +215,7 @@ export function fanLayout({
   bounds,
   rng,
   candidates = DEFAULT_FAN_CANDIDATES,
+  reach = DEFAULT_FAN_REACH,
 }: FanInput): Record<string, Point> {
   if (!children.length) return {}
 
@@ -241,8 +249,12 @@ export function fanLayout({
   const minDimension = Math.min(bounds.width, bounds.height)
   const touchingRadius =
     ((Math.hypot(parent.width, parent.height) + avgDiag) / 2) * 0.85 + GAP * 2
-  const firstRadius = Math.max(touchingRadius, minDimension * 0.3)
-  const ringGap = Math.max(slot * 0.9, avgHeight + GAP * 2, minDimension * 0.16)
+  const firstRadius = Math.max(touchingRadius, minDimension * reach)
+  const ringGap = Math.max(
+    slot * 0.9,
+    avgHeight + GAP * 2,
+    minDimension * reach * 0.53,
+  )
 
   // rings of slots, filled from the inside out
   const buildRings = (ringSpan: number) => {
@@ -259,13 +271,22 @@ export function fanLayout({
     return rings
   }
 
-  const fixedItems: Item[] = [parent, ...obstacles].map((box) => ({
+  // only boxes the fan could actually reach matter, which keeps big graphs fast
+  const lastRing = buildRings(span).at(-1) as { radius: number }
+  const reachable = lastRing.radius * 1.25 + avgDiag
+  const nearby = obstacles.filter(
+    (box) =>
+      Math.hypot(box.x - parent.x, box.y - parent.y) <
+      reachable + Math.hypot(box.width, box.height) / 2,
+  )
+
+  const fixedItems: Item[] = [parent, ...nearby].map((box) => ({
     ...box,
     fixed: true,
     seedX: box.x,
     seedY: box.y,
   }))
-  const obstacleRects = obstacles.map((box) => toRect(box))
+  const obstacleRects = nearby.map((box) => toRect(box))
 
   const buildCandidate = (index: number) => {
     // The first candidate is the clean fan pointing straight outward. Others

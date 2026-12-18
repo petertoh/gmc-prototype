@@ -29,8 +29,20 @@ type ConstellationEdge = {
 
 const data = inject<ProjectsNetworkQueryResult | null>('projectsNetwork')
 
+// expandable: this instance can show every node at full width (see the
+// toggle in the default layout)
+const props = defineProps<{ expandable?: boolean }>()
+
 const route = useRoute()
 const categoryWeb = useCategoryWeb()
+const overviewGraph = useOverviewGraph()
+const expandedState = useConstellationExpanded()
+const expanded = computed(() => !!props.expandable && expandedState.value)
+
+// The layout mode follows `expanded`, but only once the layout for it has
+// been worked out (the column is still resizing right after the toggle).
+type Mode = 'compact' | 'expanded'
+const mode = ref<Mode>('compact')
 
 const projectsConstellation = ref<HTMLDivElement | null>(null)
 
@@ -228,13 +240,18 @@ const visibleIds = computed(
   () =>
     new Set(
       allNodes.value
-        .filter((node) => activeSlugs.value[node.type].includes(node.slug))
+        .filter(
+          (node) =>
+            mode.value === 'expanded' ||
+            activeSlugs.value[node.type].includes(node.slug),
+        )
         .map((node) => node.id),
     ),
 )
 // all categories and nothing deeper: the reset state, drawn as a web
 const showingCategoryWeb = computed(
   () =>
+    mode.value === 'compact' &&
     !!data?.categories?.length &&
     !activeProjects.value.length &&
     !activeWorks.value.length &&
@@ -260,21 +277,36 @@ const visibleEdgeIds = computed(
 // out once, the first time it is needed (see constellationLayout.ts). The
 // camera then pans/shrinks the world so everything visible stays in view,
 // and what's drawn is tweened between camera positions.
-const world = new Map<string, Point>()
-const sizes = new Map<string, Size>()
+// Each mode keeps its own positions and node sizes (both depend on the
+// canvas size), so collapsing brings back the layout you left.
+const worlds: Record<Mode, Map<string, Point>> = {
+  compact: new Map(),
+  expanded: new Map(),
+}
+const sizeMaps: Record<Mode, Map<string, Size>> = {
+  compact: new Map(),
+  expanded: new Map(),
+}
+const worldBounds: Record<Mode, Size | null> = { compact: null, expanded: null }
+let world = worlds.compact
+let sizes = sizeMaps.compact
 const levelOne = new Map<string, Point>() // category positions as 0-1 fractions
 const layoutSeed = Math.floor(Math.random() * 2 ** 32)
 const TWEEN_MS = 650
+// matches the column's expand/collapse transition in the default layout
+const MODE_TWEEN_MS = 500
+// children sit closer to their parent when the whole graph is on screen
+const EXPANDED_REACH = 0.14
 
 let bounds: Size = { width: 0, height: 0 }
 let initialized = false
-// nodes that were shown by the previous layout
-let visibleBefore = new Set<string>()
 let tweenFrame = 0
 let resizeTimer: ReturnType<typeof setTimeout> | undefined
 let resizeObserver: ResizeObserver | null = null
 
 const ready = ref(false)
+// nodes the current layout shows
+const shownIds = shallowRef(new Set<string>())
 // where every node is currently drawn, and the camera's current scale
 const displayed = shallowRef<Record<string, Point>>({})
 const displayedScale = ref(1)
@@ -345,9 +377,11 @@ function placeLevelOne() {
     }
   })
   // the mini copy in ViewMap draws the same shape
-  categoryWeb.value = {
-    points: [...levelOne.values()],
-    aspectRatio: bounds.width / bounds.height,
+  if (mode.value === 'compact') {
+    categoryWeb.value = {
+      points: [...levelOne.values()],
+      aspectRatio: bounds.width / bounds.height,
+    }
   }
 }
 
@@ -402,12 +436,43 @@ function placeChildren(parentId: string) {
     fixedSegments,
     bounds,
     rng: createRng(layoutSeed ^ hashString(parentId)),
+    reach: mode.value === 'expanded' ? EXPANDED_REACH : undefined,
   })
   Object.entries(positions).forEach(([id, point]) => world.set(id, point))
 }
 
 // make sure every visible node has a world position
+// nodes with no placed parent (e.g. a project in a category that isn't on the
+// works page) are scattered into whatever space is left
+function placeUnparented(ids: string[]) {
+  const unplaced = ids.filter((id) => !world.has(id))
+  if (!unplaced.length) return
+  const positions = spreadLayout(
+    unplaced.map(box),
+    bounds,
+    createRng(layoutSeed),
+    {
+      obstacles: [...world.keys()].map(placed),
+    },
+  )
+  Object.entries(positions).forEach(([id, point]) => world.set(id, point))
+}
+
+// expanded: every node, level by level, each level fanning around the last
+function placeEverything() {
+  const idsOf = (type: NodeKind) =>
+    allNodes.value.filter((node) => node.type === type).map((node) => node.id)
+  idsOf('category').forEach(placeChildren)
+  placeUnparented(idsOf('project'))
+  idsOf('project').forEach(placeChildren)
+  placeUnparented(allNodes.value.map((node) => node.id))
+}
+
 function ensurePlaced() {
+  if (mode.value === 'expanded') {
+    placeEverything()
+    return
+  }
   const order: NodeKind[] = ['project', 'work', 'impossibleProject']
   order.forEach((type) =>
     visibleIds.value.forEach((id) => {
@@ -428,13 +493,14 @@ function moveTo(
   targets: Record<string, Point>,
   targetScale: number,
   animate: boolean,
+  duration = TWEEN_MS,
 ) {
   cancelAnimationFrame(tweenFrame)
   // nodes appearing for the first time are already at their final spot, so
   // they fade in rather than travel; only the lines move toward them
   const from: Record<string, Point> = { ...targets, ...displayed.value }
   Object.keys(targets).forEach((id) => {
-    if (!visibleBefore.has(id)) from[id] = targets[id] as Point
+    if (!shownIds.value.has(id)) from[id] = targets[id] as Point
   })
   const edgeTargets: Record<string, number> = {}
   allEdges.value.forEach((edge) => {
@@ -455,7 +521,7 @@ function moveTo(
   const fromProgress = { ...edgeProgress.value }
   const start = performance.now()
   const step = (now: number) => {
-    const progress = Math.min(1, (now - start) / TWEEN_MS)
+    const progress = Math.min(1, (now - start) / duration)
     const eased = easeInOut(progress)
     const next = { ...displayed.value }
     Object.entries(targets).forEach(([id, to]) => {
@@ -478,7 +544,7 @@ function moveTo(
   tweenFrame = requestAnimationFrame(step)
 }
 
-function applyLayout(animate: boolean) {
+function applyLayout(animate: boolean, duration = TWEEN_MS) {
   if (!bounds.width || !bounds.height) return
   ensurePlaced()
   const visible = [...visibleIds.value]
@@ -492,8 +558,8 @@ function applyLayout(animate: boolean) {
       y: node.y * camera.scale + camera.y,
     }
   })
-  moveTo(targets, camera.scale, animate)
-  visibleBefore = new Set(visible.map((node) => node.id))
+  moveTo(targets, camera.scale, animate, duration)
+  shownIds.value = new Set(visible.map((node) => node.id))
 }
 
 async function init() {
@@ -504,10 +570,92 @@ async function init() {
   await document.fonts?.ready
   await nextTick()
   bounds = { width: container.clientWidth, height: container.clientHeight }
+  worldBounds.compact = bounds
   measureNodes()
   placeLevelOne()
   applyLayout(false)
   ready.value = true
+  if (props.expandable) setTimeout(buildOverview)
+}
+
+// The expand button shows the whole graph in a square. It's laid out like the
+// expanded view, off to the side, without touching what's on screen.
+const OVERVIEW_SIZE = 900
+function buildOverview() {
+  const previous = { world, sizes, bounds, mode: mode.value }
+  world = new Map()
+  sizes = sizeMaps.compact
+  bounds = { width: OVERVIEW_SIZE, height: OVERVIEW_SIZE }
+  mode.value = 'expanded'
+  try {
+    placeLevelOne()
+    placeEverything()
+    const boxes = allNodes.value
+      .filter((n) => world.has(n.id))
+      .map((n) => placed(n.id))
+    const camera = fitCamera(boxes, bounds)
+    const index = new Map(boxes.map((b, i) => [b.id, i]))
+    overviewGraph.value = {
+      points: boxes.map((b) => ({
+        x: (b.x * camera.scale + camera.x) / OVERVIEW_SIZE,
+        y: (b.y * camera.scale + camera.y) / OVERVIEW_SIZE,
+      })),
+      edges: allEdges.value.flatMap((edge) => {
+        const from = index.get(edge.from)
+        const to = index.get(edge.to)
+        return edge.kind === 'category-category' ||
+          from === undefined ||
+          to === undefined
+          ? []
+          : [[from, to] as [number, number]]
+      }),
+    }
+  } finally {
+    world = previous.world
+    sizes = previous.sizes
+    bounds = previous.bounds
+    mode.value = previous.mode
+  }
+}
+
+const isSameSize = (a: Size, b: Size) =>
+  Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2
+
+// Lays everything out again for the current mode and canvas size. Pass `size`
+// to lay out for a size the canvas is about to have, using the node sizes
+// already measured for the mode (collapsing, where the old size is known).
+function relayout(size?: Size) {
+  const container = projectsConstellation.value
+  if (!ready.value || !container) return
+  const next = size ?? {
+    width: container.clientWidth,
+    height: container.clientHeight,
+  }
+  if (!next.width || !next.height) return
+
+  const nextMode: Mode = expanded.value ? 'expanded' : 'compact'
+  const modeChanged = nextMode !== mode.value
+  if (!modeChanged && isSameSize(next, bounds)) return
+
+  mode.value = nextMode
+  world = worlds[nextMode]
+  sizes = sizeMaps[nextMode]
+  bounds = next
+  if (!size || !sizes.size) measureNodes()
+  // positions are in px, so they only carry over at the same size
+  const known = worldBounds[nextMode]
+  if (!known || !isSameSize(known, next)) {
+    world.clear()
+    worldBounds[nextMode] = next
+  }
+  placeLevelOne()
+  // a mode change glides; a plain resize just snaps to the new size
+  applyLayout(modeChanged, MODE_TWEEN_MS)
+}
+
+function scheduleRelayout() {
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => relayout(), 150)
 }
 
 function handleResize() {
@@ -515,23 +663,7 @@ function handleResize() {
     init()
     return
   }
-  const container = projectsConstellation.value
-  if (!ready.value || !container?.clientWidth || !container.clientHeight) return
-  if (
-    Math.abs(container.clientWidth - bounds.width) < 2 &&
-    Math.abs(container.clientHeight - bounds.height) < 2
-  ) {
-    return
-  }
-  clearTimeout(resizeTimer)
-  resizeTimer = setTimeout(() => {
-    // categories keep their relative spots; deeper levels are laid out again
-    bounds = { width: container.clientWidth, height: container.clientHeight }
-    measureNodes()
-    world.clear()
-    placeLevelOne()
-    applyLayout(false)
-  }, 150)
+  scheduleRelayout()
 }
 
 const handleClickOnContainer = (event: Event) => {
@@ -570,6 +702,18 @@ watch(
   },
   { immediate: true },
 )
+
+watch(expanded, (isExpanded) => {
+  filterActiveItems(route.name)
+  const compactSize = worldBounds.compact
+  if (!isExpanded && compactSize && sizeMaps.compact.size) {
+    // the compact size is known, so glide there while the column shrinks
+    relayout(compactSize)
+  } else {
+    // the expanded size isn't known until the column has finished growing
+    scheduleRelayout()
+  }
+})
 
 const nodeStyle = (id: string) => {
   const point = displayed.value[id]
@@ -976,7 +1120,7 @@ function resetActiveSelections() {
         v-for="node in allNodes"
         :key="node.id"
         class="projects-constellation__node-container"
-        :class="{ 'is-visible': ready && visibleIds.has(node.id) }"
+        :class="{ 'is-visible': ready && shownIds.has(node.id) }"
         :style="nodeStyle(node.id)"
         :data-node-id="node.id"
       >
