@@ -1,200 +1,213 @@
-<script setup lang="ts">
-interface Breadcrumb {
-  link: { query: Record<string, any> }
-  label: string
-}
-
-const projectsNetwork =
-  inject<Ref<ProjectsNetworkQueryResult | null>>('projectsNetwork')
-const breadcrumbs = useState<Breadcrumb[]>('breadcrumbs', () => [])
-watch(
-  () => useRoute().query,
-  (newQuery) => {
-    let label = Object.values(newQuery).join(', ')
-    const queryType = Object.keys(newQuery)[0]
-    if (!queryType) return
-    if (queryType === 'project') {
-      const projectTitle =
-        projectsNetwork?.value?.projects?.find(
-          (project) => project.slug === newQuery.project,
-        )?.title ?? ''
-      label = 'Project: ' + projectTitle
-    } else if (queryType === 'category') {
-      const categoryTitle =
-        projectsNetwork?.value?.categories?.find(
-          (category) => category.slug === newQuery.category,
-        )?.name ?? ''
-      label = 'Category: ' + categoryTitle
-    } else if (queryType === 'work') {
-      const workTitle =
-        projectsNetwork?.value?.projects
-          ?.flatMap((project) => project.works ?? [])
-          .find((work) => work.slug === newQuery.work)?.title ?? ''
-      label = 'Work: ' + workTitle
-    } else if (queryType === 'related') {
-      const relatedTitle =
-        projectsNetwork?.value?.projects
-          ?.flatMap((project) => [project, ...(project.works ?? [])])
-          .find((work) => work.slug === newQuery.related)?.title ?? ''
-      label = 'Related: ' + relatedTitle
-    } else if (queryType === 'workForm') {
-      const workFormTitle =
-        projectsNetwork?.value?.projects
-          ?.flatMap((project) => [project, ...(project.works ?? [])])
-          .find((work) =>
-            work.workForm?.some((form) => form.slug === newQuery.workForm),
-          )
-          ?.workForm?.find((form) => form.slug === newQuery.workForm)?.name ??
-        ''
-      label = 'Form: ' + workFormTitle
-    } else if (queryType === 'year') {
-      label = 'Year: ' + label
-    } else if (queryType === 'years') {
-      label = 'Years: ' + label
-    }
-    // Update breadcrumbs based on the new query
-    breadcrumbs.value = [
-      ...breadcrumbs.value,
-      {
-        link: { query: newQuery },
-        label,
-      },
-    ]
-  },
-)
-</script>
-
 <template>
-  <div class="layout">
+  <div
+    class="layout"
+    :class="{
+      'layout--impossible': String($route.name).includes(
+        'impossible-projects-',
+      ),
+      'layout--map-expanded': mapExpanded,
+    }"
+  >
     <header class="layout__header">
-      <!-- <h1>GMC Prototype</h1> -->
-      <nav class="layout__header-links">
-        <NuxtLink to="/" class="layout__header-link">Tree</NuxtLink>/
-        <NuxtLink to="/constellation" class="layout__header-link"
-          >Constellation</NuxtLink
-        >
-      </nav>
-      <nav class="layout__breadcrumbs">
-        <template v-for="(breadcrumb, i) in breadcrumbs" :key="i">
-          <NuxtLink :to="breadcrumb.link" class="layout__breadcrumb">{{
-            breadcrumb.label
-          }}</NuxtLink>
-          <span
-            v-if="i < breadcrumbs.length - 1"
-            class="layout__breadcrumb-separator"
-            >></span
-          >
-        </template>
-      </nav>
+      <SiteBreadcrumbs />
+      <SiteMenu />
     </header>
-    <main class="layout__content">
+
+    <div v-if="$route.name === 'index'" class="layout__explore">
       <slot />
+    </div>
+
+    <main v-else class="layout__main">
+      <div
+        v-if="
+          ['biography', 'events', 'about', 'contact'].includes(
+            String($route.name),
+          )
+        "
+        class="layout__page"
+      >
+        <slot />
+      </div>
+      <div v-else class="layout__columns">
+        <div class="layout__column">
+          <div v-if="$slots['column-left']" class="layout__expand t-breadcrumb">
+            <button
+              type="button"
+              class="layout__expand-button"
+              :class="{ 'layout__expand-button--graph': !mapExpanded }"
+              :aria-expanded="mapExpanded"
+              :aria-label="mapExpanded ? 'Collapse map' : 'Expand map'"
+              @click="mapExpanded = !mapExpanded"
+            >
+              <template v-if="mapExpanded">
+                <span class="visually-hidden">Collapse</span>
+                <span class="layout__expand-button-collapse-icon" />
+              </template>
+              <ProjectsConstellationOverview v-else />
+            </button>
+          </div>
+          <slot name="column-left" />
+        </div>
+        <div
+          class="layout__column layout__column--content"
+          :inert="mapExpanded || undefined"
+        >
+          <slot />
+        </div>
+      </div>
     </main>
-    <aside class="layout__sidebar">
-      <ProjectsSidebar />
-    </aside>
   </div>
 </template>
 
+<script lang="ts" setup>
+const route = useRoute()
+const mapExpanded = useConstellationExpanded()
+
+// navigating (e.g. by picking a node in the expanded map) brings the page back
+watch(
+  () => route.path,
+  () => (mapExpanded.value = false),
+)
+
+const collapseOnEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') mapExpanded.value = false
+}
+onMounted(() => window.addEventListener('keydown', collapseOnEscape))
+onBeforeUnmount(() => window.removeEventListener('keydown', collapseOnEscape))
+</script>
+
 <style scoped>
 .layout {
-  display: grid;
-  grid-template-areas:
-    'header header'
-    'content sidebar';
-  grid-template-columns: 1fr 30rem;
-  grid-template-rows: auto 1fr;
-  height: 100vh;
-  padding: 1rem;
-}
-.layout__header {
-  grid-area: header;
+  --duration-map-expand: 0.5s;
   display: flex;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid;
-}
+  flex-direction: column;
+  min-height: 100lvh;
+  padding: 0 var(--width-gutter);
+  background-color: var(--background-color);
 
-.layout__header-links {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.layout__header-link {
-  &.router-link-exact-active {
-    color: blue;
+  &.layout--impossible {
+    --background-color: var(--background-color-impossible);
+    --background-color-muted: var(--background-color-muted-impossible);
   }
 }
 
-.layout__breadcrumbs {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5em;
-  overflow-x: auto;
-  position: relative;
+.layout__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /* background-color: var(--background-color); */
+  /* backdrop-filter: blur(8px); */
+  /* border-bottom: 1px solid; */
+}
+
+.layout__explore {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+}
+
+.layout__main {
   flex: 1;
-  /* hide scrollbar */
-  scrollbar-width: none; /* For Firefox */
-  &::-webkit-scrollbar {
-    display: none; /* For Chrome, Safari, and Opera */
-  }
-  &:after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 50%;
-    background: linear-gradient(to right, white, rgba(255, 255, 255, 0));
-    pointer-events: none;
-    z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout__columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  padding-top: var(--spacing-view-item);
+  transition: grid-template-columns var(--duration-map-expand) ease-in-out;
+
+  /* the map takes the whole width; the page content collapses away */
+  .layout--map-expanded & {
+    grid-template-columns: 1fr 0fr;
   }
 }
-.layout__breadcrumb {
-  white-space: nowrap;
+
+.layout__column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* overflow-y: auto; */
+
+  /* lets a column shrink below its content so the grid can collapse it */
+  min-width: 0;
+
+  &:not(:first-child) {
+    border-left: 1px solid;
+  }
+}
+
+.layout__column--content {
+  overflow: hidden;
+  /* fades back in as the column widens, hiding its text reflowing */
+  transition:
+    opacity 0.3s ease-in-out 0.2s,
+    border-color var(--duration-map-expand) ease-in-out;
+
+  .layout--map-expanded & {
+    border-left-color: transparent;
+    opacity: 0;
+    /* once collapsed, stop the hidden content from making the page tall */
+    max-height: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease-in-out,
+      border-color var(--duration-map-expand) ease-in-out,
+      max-height 0s linear var(--duration-map-expand),
+      visibility 0s linear var(--duration-map-expand);
+  }
+}
+
+/* stays at the top of the map column while the map is sticky */
+.layout__expand {
+  position: sticky;
+  top: calc(63.08px + var(--spacing-view-item));
+  z-index: 5;
+  align-self: flex-end;
+  height: 0;
+  margin-right: var(--width-gutter-small);
+}
+
+.layout__expand-button {
+  display: block;
+  margin-left: auto;
+  /* padding: 0 0.25em; */
+  border: none;
+  background-color: var(--background-color);
+  color: var(--color-link);
+  cursor: pointer;
+  font-size: inherit;
+  font-family: inherit;
+  /* border-radius: 1em; */
+  width: 2.5rem;
+  height: 2.5rem;
+
   &:hover {
-    color: blue;
+    color: var(--color-text);
   }
-  &:not(:last-child) {
-    opacity: 0.4;
-    &:hover {
-      opacity: 1;
-    }
+
+  /* collapsed: the button is a picture of the full graph */
+  &.layout__expand-button--graph {
+    width: 2.5rem;
+    padding: 0;
+    border: 0;
   }
 }
-.layout__breadcrumb-separator {
-  opacity: 0.4;
+
+.layout__expand-button-collapse-icon {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 4px;
+  background-color: currentColor;
 }
 
-.layout__content {
-  grid-area: content;
-  padding: 1rem;
-  overflow-y: auto;
-}
-
-.layout__sidebar {
-  grid-area: sidebar;
-  padding: 1rem;
-  border-left: 1px solid;
-  overflow-y: auto;
-}
-.layout__header {
-  grid-area: header;
-  display: flex;
-  border-bottom: 1px solid;
-}
-
-nav {
-  display: flex;
-  /* margin: 0.25rem 0 0.25rem calc(0rem - 0.25rem); */
-}
-a {
+/* a {
   text-decoration: none;
   color: inherit;
-}
-/* a.router-link-exact-active {
-  background-color: blue;
-  color: white;
-  border-color: blue;
 } */
 </style>

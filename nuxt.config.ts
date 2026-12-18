@@ -11,15 +11,22 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/index.css'],
   devtools: { enabled: true },
-  modules: ['@nuxtjs/sanity'],
+  modules: ['@nuxtjs/sanity', '@nuxt/image'],
   sanity: {
     projectId: 'frpm2ucf',
     dataset: 'production',
+    apiVersion: '2025-01-01',
     useCdn: !isDev,
     typegen: {
       enabled: true,
       schemaTypesPath: '../studio-gmc-prototype/schemaTypes',
       queryPaths: ['./app/assets/groq/*.ts'],
+    },
+  },
+  image: {
+    sanity: {
+      projectId: 'frpm2ucf',
+      dataset: 'production',
     },
   },
 })
